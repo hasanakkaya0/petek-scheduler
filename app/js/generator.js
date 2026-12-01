@@ -42,7 +42,39 @@ function weekIndex(){
 // fixedWork: {ad: Set(günIndeksi)} — kullanıcının o güne ELLE "çalışsın" yazıp
 // sabitlediği günler. Bu günlere izin YAZILAMAZ: yazılsa bile aşağıda sabit
 // vardiya izni ezer ve kişi izinsiz kalırdı (7 gün çalışırdı).
-function computeOffDays(annual, noOffReport, manualOff, fixedWork){
+// DÖNÜŞÜMLÜ İZİN — kişi iki gün arasında haftadan haftaya dönüşüyor.
+//   prefOff 'weekend-alt' : eski ayar, Cumartesi/Pazar (çift hafta Cmt)
+//   prefOff 'alt'         : iki gün seçilebilir (altDays [a,b]); altPhase hangi
+//                           günün hangi haftaya düşeceğini belirler (formda
+//                           "bu hafta hangisi" sorusuyla ayarlanır).
+// Döner: {target: bu haftanın izin günü, other: öteki gün} ya da null.
+function donusumluIzin(p){
+  const wk = weekIndex();
+  if(p.prefOff === 'weekend-alt'){
+    const target = (wk % 2 === 0) ? 5 : 6;
+    return {target, other: target === 5 ? 6 : 5};
+  }
+  if(p.prefOff === 'alt' && Array.isArray(p.altDays) && p.altDays.length === 2
+     && p.altDays[0] !== p.altDays[1]){
+    const i = (((wk + (p.altPhase || 0)) % 2) + 2) % 2;
+    return {target: p.altDays[i], other: p.altDays[1 - i]};
+  }
+  return null;
+}
+// Bu hafta kesin izinli olması gereken gün (Zorunlu işaretliyse), yoksa null.
+function zorunluIzinGunu(p){
+  if(!p.prefOffStrict) return null;
+  const alt = donusumluIzin(p);
+  if(alt) return alt.target;
+  return (p.prefOffDay != null) ? p.prefOffDay : null;
+}
+// Formdaki "görüntülenen haftada hangisi" seçiminden altPhase'i hesaplar
+// (secilenIdx: altDays içinde bu haftaki günün sırası, 0 ya da 1).
+function donusumFazi(secilenIdx){
+  return (((secilenIdx - weekIndex()) % 2) + 2) % 2;
+}
+
+function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport){
   annual = annual || {};
   manualOff = manualOff || {};
   fixedWork = fixedWork || {};
@@ -143,11 +175,10 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork){
       // Çift hafta (weekIndex % 2 == 0) Cumartesi, tek hafta Pazar hedeflenir;
       // hedef gün uygun değilse (yıllık izin/kritik boşluk) öteki hafta sonu günü.
       let altBias = 0;
-      if(p.prefOff === 'weekend-alt'){
-        const target = (wk % 2 === 0) ? 5 : 6;
-        const other = target === 5 ? 6 : 5;
-        if(d === target) altBias = -1000;
-        else if(d === other) altBias = -30;
+      const alt = donusumluIzin(p);
+      if(alt){
+        if(d === alt.target) altBias = -1000;
+        else if(d === alt.other) altBias = -30;
       }
       const kasaCap = q => q.primary.includes('KASA') || (q.backup || []).includes('KASA');
       // Kasa'da hep 2 kişi kalsın: Kasa'ya bakabilen (Kişi D/Kişi F/Kişi G)
@@ -186,7 +217,8 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork){
   // Güçlü tercihli kişileri ÖNCE ata (dönüşümlü hafta sonu / belirli gün / hafta
   // sonu tercihi) — böcece onlar günlerini kaparlar, diğerleri (Kasa dengesi vb.)
   // buna göre uyum sağlar ve çakışma azalır.
-  const prefRank = p => (p.prefOff === 'weekend-alt' ? 0 : (p.prefOffDay != null ? 1 : (p.prefOff === 'weekend' ? 2 : 3)));
+  const prefRank = p => (zorunluIzinGunu(p) != null ? -1
+    : (donusumluIzin(p) ? 0 : (p.prefOffDay != null ? 1 : (p.prefOff === 'weekend' ? 2 : 3))));
   const offOrder = ROSTER.slice().sort((a, b) => prefRank(a) - prefRank(b));
   offOrder.forEach(p => {
     if(isOnCall(p)) return;                          // ihtiyaç dahilinde — hiç atanmaz
@@ -199,7 +231,21 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork){
     // varsayılan: tam zamanlı 1 gün, part-time 2 gün.
     const wantOff = (p.offDays != null) ? p.offDays : (isFullTime(p) ? 1 : 2);
     if(wantOff <= 0){ off[p.name] = []; return; }   // 0 => 6-7 gün çalışır (izin yok)
-    const d1 = pickDay(p, null);
+    // ZORUNLU İZİN GÜNÜ (patron isteği, Aralık 2026): o gün puanlamaya girmeden
+    // doğrudan izin yazılır. Kafe/kasa açığı doğarsa izin YİNE verilir, raporda
+    // uyarı çıkar — açığı insan elle kapatır. Tek istisna: o güne elle
+    // "çalışsın" (📌) yazılmışsa elle yazılan kazanır.
+    const zt = zorunluIzinGunu(p);
+    let d1 = null;
+    if(zt != null && onFixedWork(p, zt)){
+      if(strictReport) strictReport.push({name: p.name, day: zt, sebep: 'sabit'});
+    } else if(zt != null){
+      if(breaksCritical(p, zt) && strictReport) strictReport.push({name: p.name, day: zt, sebep: 'kapsama'});
+      groupDays[groupOf[p.name]] = groupDays[groupOf[p.name]] || new Set();
+      groupDays[groupOf[p.name]].add(zt); perDayCount[zt]++; offByDay[zt].push(p);
+      d1 = zt;
+    }
+    if(d1 == null) d1 = pickDay(p, null);
     if(d1 == null){
       off[p.name] = [];
       if(noOffReport) noOffReport.push(p.name);
@@ -276,7 +322,8 @@ function generateWeek(){
     src[name].forEach(d => s.add(d));
   }));
   const noOff = [];
-  const off = computeOffDays(annualOrDebt, noOff, manualOff, fixedWork);
+  const zorunluUyari = [];
+  const off = computeOffDays(annualOrDebt, noOff, manualOff, fixedWork, zorunluUyari);
   // Rapor bölümlere ayrılıyor: açıklar / sistemin yaptığı düzenlemeler /
   // korunan ve bilgilendirici notlar / son çare çağrılar
   /* -------------------------------------------------------------------
@@ -334,6 +381,13 @@ function generateWeek(){
       report.warnings.push(`${kapsamaYuzunden.join(', ')} bu hafta izin günü alamadı — izinli olsaydı kritik bir bölüm (kafe bloğu gibi) tamamen boş kalacaktı. Yıllık izindekiler döndüğünde ya da o bloğa bakabilecek biri daha yetkilendirildiğinde çözülür.`);
     }
   }
+  zorunluUyari.forEach(z => {
+    if(z.sebep === 'sabit'){
+      report.warnings.push(`${z.name}: zorunlu izin günü ${DAY_NAMES[z.day]}, ama o güne elle "çalışsın" yazılmış (📌) — elle yazılan korundu, izin başka güne verildi.`);
+    } else {
+      report.warnings.push(`${z.name}: ${DAY_NAMES[z.day]} zorunlu izin günü olduğu için izinli yazıldı, ama o gün kafe/kasa gibi kritik bir bölümde tam zamanlı kimse kalmayabilir — çizelgeden elle kontrol et.`);
+    }
+  });
   const fixedKeys = Object.keys(fixed);
   if(fixedKeys.length){
     const list = fixedKeys.map(k => {

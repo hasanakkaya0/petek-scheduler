@@ -61,6 +61,7 @@ const testler = [
   ['ANA/YEDEK GOREV ONCELIGI',       'test_ana_yedek_gorev.js'],
   ['ERKEN CIKIS = KAPANISA KALMAMA', 'test_erken_cikis.js'],
   ['KAPANIS SINIRI + GRUP',          'test_kapanis_siniri.js'],
+  ['ZORUNLU IZIN + DONUSUMLU IZIN', 'test_zorunlu_izin.js'],
   ['KADRO GECERLILIK TARIHI',        'test_kadro_tarihi.js'],
   ['PERSONEL SILME (tamamen)',       'test_personel_silme.js'],
   ['KISILERI BIRLESTIR / YENIDEN ISE AL',  'test_kisi_birlestir.js'],

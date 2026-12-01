@@ -494,3 +494,14 @@ button.pyeniden{border-color:var(--teal); color:var(--teal);}
 #gridTable td.cell .timelabel{text-align:center; margin-top:4px; white-space:nowrap;}
 #gridTable td.cell .timelabel .pinmark{margin-left:1px; letter-spacing:0;}
 #gridTable td.cell .blockchip{width:100%; box-sizing:border-box; text-align:center;}
+
+/* ===== ZORUNLU İZİN + NELER DEĞİŞTİ (Aralık 2026) ===== */
+#pAltAlan[hidden]{display:none;}
+.zorunlu-kutu{display:flex; align-items:center; gap:8px; margin:4px 0 10px; font-size:13px; cursor:pointer;}
+.zorunlu-kutu input{width:auto; margin:0;}
+.ptag.zorunlu{background:#2f5d50; color:#fff;}
+.yenilik-modal{width:min(560px, 94vw);}
+.yn-adim{padding-left:20px; margin:8px 0; font-size:13.5px; line-height:1.5;}
+.yn-adim li{margin-bottom:8px;}
+.yn-kutu{background:#F4EFE3; border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.6;}
+.yn-soluk{color:var(--ink-soft);}

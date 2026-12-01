@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Petek Çalışma Programı v1.2</title>
-<link rel="stylesheet" href="css/styles.css?v=202610252024">
+<link rel="stylesheet" href="css/styles.css?v=202612011546">
 </head>
 <body>
 <div class="wrap">
@@ -42,6 +42,7 @@
           <button class="menu-oge" id="btnBackup">⤓ Yedek al (JSON)</button>
           <button class="menu-oge" id="btnRestore">⤒ Yedekten yükle</button>
           <button class="menu-oge" id="btnOtoKopya" hidden>🕘 Otomatik kopyalar (son 14 gün)</button>
+          <button class="menu-oge" id="btnYenilikler">✨ Neler değişti?</button>
           <div class="menu-ayrac"></div>
           <button class="menu-oge tehlike" id="btnReset">🗑 Haftayı sıfırla</button>
         </div>
@@ -171,6 +172,18 @@
     <div class="hint">Bir kopyaya dönersen o günden sonraki değişiklikler kaybolur; dönmeden önce şu anki hâlin güvenlik kopyası alınır.</div>
     <div class="modal-actions">
       <button class="ghost" id="kopyaKapat">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Neler değişti? (yeni özellik tanıtımı, bilgisayar başına bir kez) -->
+<div class="overlay" id="yenilikOverlay">
+  <div class="modal yenilik-modal">
+    <h3>✨ Neler değişti?</h3>
+    <div class="sub">Programa yeni bir özellik eklendi. Kısaca:</div>
+    <div id="yenilikIcerik"></div>
+    <div class="modal-actions">
+      <button class="primary" id="yenilikKapat">Anladım</button>
     </div>
   </div>
 </div>
@@ -320,7 +333,27 @@
         <option value="">Fark etmez</option>
         <option value="weekend">Hafta sonuna denk gelsin</option>
         <option value="weekend-alt">Dönüşümlü hafta sonu (bir hafta Cmt, bir hafta Paz)</option>
+        <option value="alt">Dönüşümlü — iki günü kendim seçeyim (ör. bir hafta Cuma, bir hafta Pazar)</option>
       </select>
+    </div>
+
+    <div class="field" id="pAltAlan" hidden>
+      <div class="row2">
+        <div class="field">
+          <label>1. gün</label>
+          <select id="pAltA"></select>
+        </div>
+        <div class="field">
+          <label>2. gün</label>
+          <select id="pAltB"></select>
+        </div>
+      </div>
+      <label>Ekranda açık olan haftada hangisi izinli?</label>
+      <select id="pAltBuHafta">
+        <option value="0">1. gün</option>
+        <option value="1">2. gün</option>
+      </select>
+      <div class="hint" id="pAltOzet"></div>
     </div>
 
     <div class="field">
@@ -338,6 +371,14 @@
       <div class="hint">Belirli bir günü tercih ediyorsa (ör. biri Cuma, biri Pazar). Soft — kapsama
         elverdiğinde uygulanır. "İzin günü tercihi" ile birlikte kullanılmaz; biri yeterli.</div>
     </div>
+
+    <label class="zorunlu-kutu">
+      <input type="checkbox" id="pPrefStrict" />
+      <span><b>Zorunlu</b> — seçilen izin günü her hafta kesin verilsin</span>
+    </label>
+    <div class="hint" style="margin-top:-6px; margin-bottom:14px;">İşaretlersen otomatik liste bu kişiye yukarıda seçtiğin günü
+      (dönüşümlüyse o haftanın gününü) <b>her durumda</b> izin yazar. O gün kafe/kasa açık kalırsa
+      izni kaydırmaz, raporda uyarı verir; açığı elle kapatırsın.</div>
 
     <div class="field">
       <label>Kapanış grubu</label>
@@ -498,57 +539,58 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js?v=202610252024"></script>
+<script src="js/firebase-config.js?v=202612011546"></script>
 
 <!-- Yardımcı fonksiyonlar (tarih/saat hesapları) — ana koddan ÖNCE yüklenmeli -->
-<script src="js/utils.js?v=202610252024"></script>
+<script src="js/utils.js?v=202612011546"></script>
 
 <!-- Dükkân saatleri paneli (8 numaralı panel) -->
-<script src="js/shop-hours.js?v=202610252024"></script>
+<script src="js/shop-hours.js?v=202612011546"></script>
 
 <!-- Veri kaydetme / yükleme -->
-<script src="js/storage.js?v=202610252024"></script>
+<script src="js/storage.js?v=202612011546"></script>
 
 <!-- Bulut senkronu (Firebase) — store buna yönlenir -->
-<script src="js/bulut.js?v=202610252024"></script>
+<script src="js/bulut.js?v=202612011546"></script>
 
 <!-- Birlikte çalışma: "başka bilgisayarda da bu hafta açık" uyarısı -->
-<script src="js/oto-kopya.js?v=202610252024"></script>
-<script src="js/surum-kontrol.js?v=202610252024"></script>
-<script src="js/birlikte.js?v=202610252024"></script>
+<script src="js/oto-kopya.js?v=202612011546"></script>
+<script src="js/surum-kontrol.js?v=202612011546"></script>
+<script src="js/birlikte.js?v=202612011546"></script>
 
 <!-- Örnek veri (yalnızca ?deneme modunda düğmeyle) -->
-<script src="js/ornek-veri.js?v=202610252024"></script>
+<script src="js/ornek-veri.js?v=202612011546"></script>
 
 <!-- Sekmeler (Çizelge / Sayaçlar / Ayarlar) -->
-<script src="js/sekmeler.js?v=202610252024"></script>
+<script src="js/sekmeler.js?v=202612011546"></script>
 
 <!-- Görsel indirme (PNG) -->
-<script src="js/export-png.js?v=202610252024"></script>
+<script src="js/export-png.js?v=202612011546"></script>
 
 <!-- Borç / Alacak Sayacı (6 numaralı panel) -->
-<script src="js/ledger.js?v=202610252024"></script>
+<script src="js/ledger.js?v=202612011546"></script>
 
 <!-- Yıllık İzin Sayacı (7 numaralı panel) -->
-<script src="js/yillik-izin.js?v=202610252024"></script>
+<script src="js/yillik-izin.js?v=202612011546"></script>
 
 <!-- Otomatik haftalık liste oluşturucu ("Haftayı otomatik oluştur" butonu) -->
-<script src="js/generator.js?v=202610252024"></script>
+<script src="js/generator.js?v=202612011546"></script>
 
 <!-- Ayar panelleri: Personel (3) / Bölümler (4) / Kapsama kuralları (5) -->
-<script src="js/settings-panels.js?v=202610252024"></script>
+<script src="js/settings-panels.js?v=202612011546"></script>
+<script src="js/yenilikler.js?v=202612011546"></script>
 
 <!-- Kişileri birleştir / yeniden işe al -->
-<script src="js/kisi-birlestir.js?v=202610252024"></script>
+<script src="js/kisi-birlestir.js?v=202612011546"></script>
 
 <!-- Ekran çizimi: üst gezinme + haftalık çizelge tablosu -->
-<script src="js/render.js?v=202610252024"></script>
+<script src="js/render.js?v=202612011546"></script>
 
 <!-- Düzenleme pencereleri: tek hücre + haftalık şablon -->
-<script src="js/modals.js?v=202610252024"></script>
+<script src="js/modals.js?v=202612011546"></script>
 
 <!-- Kapsama doğrulama ve öneriler (2 numaralı panel) -->
-<script src="js/validation.js?v=202610252024"></script>
+<script src="js/validation.js?v=202612011546"></script>
 
 <script>
 /* ---------------------------------------------------------------------
@@ -1076,6 +1118,7 @@ async function yerelVeriyiBuluttaAktar(){
   await loadWeek();
   ensureWeekPeople();
   renderAll();
+  if(typeof Yenilikler !== 'undefined') Yenilikler.baslat();
 })();
 </script>
 

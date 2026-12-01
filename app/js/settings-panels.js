@@ -47,8 +47,13 @@ function personelSatiri(p, idx){
   if(p.earlyDays) tags.push(`<span class="ptag">${p.earlyDays} gün kapanışa kalmaz</span>`);
   if(p.offDays != null) tags.push(`<span class="ptag">haftada ${p.offDays} gün izin</span>`);
   if(p.prefOff === 'weekend') tags.push('<span class="ptag">izin: hafta sonu</span>');
-  if(p.prefOff === 'weekend-alt') tags.push('<span class="ptag">izin: dönüşümlü hafta sonu</span>');
-  if(p.prefOffDay != null) tags.push(`<span class="ptag">izin tercihi: ${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'][p.prefOffDay]}</span>`);
+  const GK = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  const zor = p.prefOffStrict ? ' (zorunlu)' : '';
+  if(p.prefOff === 'weekend-alt') tags.push(`<span class="ptag${zor ? ' zorunlu' : ''}">izin: dönüşümlü hafta sonu${zor}</span>`);
+  if(p.prefOff === 'alt' && Array.isArray(p.altDays))
+    tags.push(`<span class="ptag${zor ? ' zorunlu' : ''}">izin: dönüşümlü ${GK[p.altDays[0]]}/${GK[p.altDays[1]]}${zor}</span>`);
+  if(p.prefOffDay != null && !(p.prefOffStrict && (p.prefOff === 'alt' || p.prefOff === 'weekend-alt')))
+    tags.push(`<span class="ptag${zor ? ' zorunlu' : ''}">izin${zor ? '' : ' tercihi'}: ${GK[p.prefOffDay]}${zor}</span>`);
   if(p.closeGroup) tags.push(`<span class="ptag">kapanış grubu: ${p.closeGroup}</span>`);
   if(p.weeklyMax != null) tags.push(`<span class="ptag">haftalık en fazla ${p.weeklyMax} sa</span>`);
   if(p.izinHakki != null) tags.push(`<span class="ptag">yıllık izin hakkı: ${p.izinHakki} gün</span>`);
@@ -176,6 +181,8 @@ function openPerson(name){
   document.getElementById('pIzinHakki').value = (p && p.izinHakki != null) ? p.izinHakki : '';
   document.getElementById('pPrefOff').value = (p && p.prefOff) ? p.prefOff : '';
   document.getElementById('pPrefOffDay').value = (p && p.prefOffDay != null) ? String(p.prefOffDay) : '';
+  document.getElementById('pPrefStrict').checked = !!(p && p.prefOffStrict);
+  donusumAlaniniDoldur(p);
   document.getElementById('pCloseGroup').value = (p && p.closeGroup) ? p.closeGroup : '';
   renderPersonBlocks(p ? (p.dayBlocks || []) : []);
   document.getElementById('pDelete').style.display = p ? 'block' : 'none';
@@ -186,6 +193,38 @@ function openPerson(name){
   if(acik) acik.style.display = p ? 'block' : 'none';
   document.getElementById('personOverlay').classList.add('show');
 }
+
+/* DÖNÜŞÜMLÜ İZİN alanı — "İzin günü tercihi" = "Dönüşümlü — iki günü kendim seçeyim"
+   seçilince açılır. "Ekranda açık olan haftada hangisi" cevabı kayıtta altPhase'e
+   çevrilir (generator.js donusumFazi), böylece sonraki haftalar kendiliğinden döner. */
+const DONUSUM_GUNLER = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+function donusumAlaniniDoldur(p){
+  ['pAltA','pAltB'].forEach(id => {
+    document.getElementById(id).innerHTML = DONUSUM_GUNLER.map((g, i) => `<option value="${i}">${g}</option>`).join('');
+  });
+  const gunler = (p && Array.isArray(p.altDays)) ? p.altDays : [4, 6];
+  document.getElementById('pAltA').value = String(gunler[0]);
+  document.getElementById('pAltB').value = String(gunler[1]);
+  // Kayıtlı fazdan bu haftanın hangi gün olduğunu geri hesapla
+  document.getElementById('pAltBuHafta').value = (p && p.prefOff === 'alt' && p.altPhase != null)
+    ? String((((weekIndex() + p.altPhase) % 2) + 2) % 2) : '0';
+  donusumAlaniniGuncelle();
+}
+function donusumAlaniniGuncelle(){
+  const acik = document.getElementById('pPrefOff').value === 'alt';
+  document.getElementById('pAltAlan').hidden = !acik;
+  if(!acik) return;
+  const a = Number(document.getElementById('pAltA').value), b = Number(document.getElementById('pAltB').value);
+  const sec = document.getElementById('pAltBuHafta');
+  sec.options[0].textContent = DONUSUM_GUNLER[a];
+  sec.options[1].textContent = DONUSUM_GUNLER[b];
+  const bu = sec.value === '0' ? a : b, sonraki = sec.value === '0' ? b : a;
+  document.getElementById('pAltOzet').innerHTML = (a === b)
+    ? '⚠ İki farklı gün seç.'
+    : `Bu hafta <b>${DONUSUM_GUNLER[bu]}</b>, gelecek hafta <b>${DONUSUM_GUNLER[sonraki]}</b>, sonra yine ${DONUSUM_GUNLER[bu]}… diye döner.`;
+}
+['pPrefOff','pAltA','pAltB','pAltBuHafta'].forEach(id =>
+  document.getElementById(id).addEventListener('change', donusumAlaniniGuncelle));
 
 document.getElementById('btnAddPerson').addEventListener('click', () => openPerson(null));
 document.getElementById('pCancel').addEventListener('click', () => document.getElementById('personOverlay').classList.remove('show'));
@@ -218,6 +257,19 @@ document.getElementById('pSave').addEventListener('click', async () => {
   if(prefOff) rec.prefOff = prefOff;
   const prefOffDay = document.getElementById('pPrefOffDay').value;
   if(prefOffDay !== '') rec.prefOffDay = Number(prefOffDay);
+  if(prefOff === 'alt'){
+    const a = Number(document.getElementById('pAltA').value);
+    const b = Number(document.getElementById('pAltB').value);
+    if(a === b){ alert('Dönüşümlü izin için iki FARKLI gün seç.'); return; }
+    rec.altDays = [a, b];
+    rec.altPhase = donusumFazi(Number(document.getElementById('pAltBuHafta').value));
+  }
+  if(document.getElementById('pPrefStrict').checked){
+    if(!(prefOff === 'alt' || prefOff === 'weekend-alt' || prefOffDay !== '')){
+      alert('"Zorunlu" için önce bir izin günü seç: "Tercih edilen izin günü" ya da dönüşümlü bir seçenek.'); return;
+    }
+    rec.prefOffStrict = true;
+  }
   const closeGroup = document.getElementById('pCloseGroup').value.trim();
   if(closeGroup) rec.closeGroup = closeGroup;
   const dayBlocks = readPersonBlocks().filter(b => b.start && b.end && toMin(b.end) > toMin(b.start));
