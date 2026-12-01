@@ -1,5 +1,5 @@
 /* =====================================================================
-   BİRLİKTE ÇALIŞMA — "Başka bir bilgisayarda da bu hafta açık" uyarısı
+   BİRLİKTE ÇALIŞMA: "Başka bir bilgisayarda da bu hafta açık" uyarısı
    İki kişi AYNI haftayı aynı anda düzenlerse son kaydeden kazanır (hafta
    belgesi bütün olarak yazılır) ve biri sessizce kaybedebilir. Tam engel
    koymak yerine, ikinci bir kişi aynı haftadayken sayfada uyarı gösterilir.
@@ -50,7 +50,7 @@ const Birlikte = (function(){
     const kim = sonuc.digerSayisi > 1 ? 'Başka ' + sonuc.digerSayisi + ' bilgisayarda/sekmede' : 'Başka bir bilgisayarda/sekmede';
     return '⚠ ' + kim + ' da bu hafta açık.'
       + (sonuc.azOnceDuzenleyen ? ' Az önce orada değişiklik yapıldı.' : '')
-      + ' Aynı anda düzenlerseniz son kaydeden kazanır — biriniz bekleyin.';
+      + ' Aynı anda düzenlerseniz son kaydeden kazanır, biriniz bekleyin.';
   };
 
   function simdi(){ return Date.now(); }

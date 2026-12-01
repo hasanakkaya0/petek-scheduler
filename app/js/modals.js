@@ -2,7 +2,7 @@
    DUZENLEME PENCERESI
    Cizelgede bir hucreye tiklayinca acilan tek gun duzenleyici.
 
-   NOT: "Haftalik sablon" penceresi 15 Agustos 2026'da kaldirildi —
+   NOT: "Haftalik sablon" penceresi 15 Agustos 2026'da kaldirildi,
         otomatik olusturucu onu zaten eziyordu, iki sistem cakisiyordu.
 
    NOT: Bu dosya index.html ana kodundan ONCE yuklenir.
@@ -20,7 +20,7 @@ function openEditor(dateStr, name){
   const person = ROSTER.find(p => p.name === name);
 
   document.getElementById('modalTitle').textContent = name;
-  document.getElementById('modalSub').textContent = `${dateStr} — ${dayNameOf(dateStr)}`;
+  document.getElementById('modalSub').textContent = `${dateStr}, ${dayNameOf(dateStr)}`;
 
   document.getElementById('fLeave').value = a.leave;
   document.getElementById('fStart').value = a.start || '';

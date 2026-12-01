@@ -1,7 +1,7 @@
 /* =====================================================================
    YARDIMCI FONKSİYONLAR
    Tarih, saat ve basit veri kontrolleri. Buradaki fonksiyonlar
-   programın hiçbir verisine bağlı değildir — kendi başlarına çalışırlar.
+   programın hiçbir verisine bağlı değildir, kendi başlarına çalışırlar.
 
    NOT: Bu dosya index.html'den ÖNCE yüklenir (normal <script>, modül değil).
 ===================================================================== */
@@ -66,7 +66,7 @@ const DEFAULT_SHOP_HOURS = [
 ];
 let SHOP_HOURS = JSON.parse(JSON.stringify(DEFAULT_SHOP_HOURS));
 
-// Bir tarihin (Date) gün içi varsayılan açılış/kapanışı — güne özel saat HARİÇ
+// Bir tarihin (Date) gün içi varsayılan açılış/kapanışı, güne özel saat HARİÇ
 function dowDefaultHours(dObj){
   const key = fmtDate(dObj);
   let secili = SHOP_HOURS[0];
@@ -122,9 +122,9 @@ function blankAssignment(){ return {leave:'NONE', start:null, end:null, zone:nul
 function isWorking(a){ return a && a.leave === 'NONE' && a.start && a.end; }
 
 /* İzin türleri:
-     IZINLI — haftalık izin (jeneratör dağıtır)
-     YILLIK — yıllık izin   (elle girilir, dokunulmaz)
-     BORC   — borç izin     (elle girilir, dokunulmaz; o günün saatleri
+     IZINLI: haftalık izin (jeneratör dağıtır)
+     YILLIK: yıllık izin   (elle girilir, dokunulmaz)
+     BORC: borç izin     (elle girilir, dokunulmaz; o günün saatleri
                              personelin borcuna yazılır → bakiye eksilir)
 */
 // O gün çalışmıyor mu? (her türlü izin)
@@ -152,7 +152,7 @@ function zoneAtMinute(a, min, defaultZone){
 
 /* Bir kapsama kuralı o dakikada GEÇERLİ mi?
    Kurala saat aralığı verilebilir (ör. Fotokopi 11:00–21:00). Aralık dışında
-   kalan boşluklar "açık" sayılmaz — sadece bilgi olarak raporlanır.
+   kalan boşluklar "açık" sayılmaz, sadece bilgi olarak raporlanır.
    Aralık verilmemişse kural dükkânın tüm açık saatlerinde geçerlidir. */
 function kuralGecerliMi(rule, dakika, acilisDk, kapanisDk){
   const bas = rule.from ? toMin(rule.from) : acilisDk;

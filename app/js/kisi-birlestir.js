@@ -205,7 +205,7 @@ const KisiBirlestir = (function(){
   };
 
   /* =====================  ARAYÜZ  ===================== */
-  const kisiEtiketi = p => p.name + (p.endWeek ? ' — ayrıldı (' + p.endWeek + ' haftası)' : (p.startWeek ? ' — ' + p.startWeek + ' tarihinden itibaren' : ' — aktif'));
+  const kisiEtiketi = p => p.name + (p.endWeek ? ', ayrıldı (' + p.endWeek + ' haftası)' : (p.startWeek ? ', ' + p.startWeek + ' tarihinden itibaren' : ', aktif'));
   let acik = null;     // {x, y} açık pencerenin durumu
 
   api.uyariCiz = function(){
@@ -249,7 +249,7 @@ const KisiBirlestir = (function(){
     acik = {x: adX};
     document.getElementById('kbBaslik').textContent = '"' + adX + '" kaydını birleştir';
     const digerler = PEOPLE.filter(p => p !== x);
-    document.getElementById('kbDiger').innerHTML = '<option value="">— seç —</option>'
+    document.getElementById('kbDiger').innerHTML = '<option value="">seç</option>'
       + digerler.map(p => '<option value="' + escAttr(p.name) + '">' + esc(kisiEtiketi(p)) + '</option>').join('');
     if(adY) document.getElementById('kbDiger').value = adY;
     document.getElementById('kbOnizleme').textContent = adY ? 'Hesaplanıyor…' : 'Birleştirilecek diğer kaydı seç.';

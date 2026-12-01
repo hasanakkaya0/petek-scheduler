@@ -11,7 +11,7 @@
    Her personelin günlük saat kotasının (p.hours) üstünde/altında çalıştığı
    saatler haftadan haftaya birikir: pozitif = şirket personele borçlu,
    negatif = personel şirkete borçlu. İki durum NÖTR sayılır (bakiyeyi
-   etkilemez) çünkü ikisi de aynı Pazar telafisi mekanizmasının sonucudur —
+   etkilemez) çünkü ikisi de aynı Pazar telafisi mekanizmasının sonucudur,
    dükkânın Pazar günü kısa açık olmasından kaynaklanır:
      1) 10 saatçilerde Pazar'ın kendisi doğal olarak kısa kalır (dükkan 9 saat).
      2) 9 saatçilerde bu, hafta içi bir güne "sundayComp" bayrağıyla taşınır.
@@ -21,7 +21,7 @@
 
    BORÇ İZNİ: bir gün "Borç izni" olarak işaretlenirse (js/generator.js,
    js/utils.js isManualLeave) kişi o gün çalışmaz ama o günün kotası (-p.hours)
-   otomatik olarak "auto" bakiyesine yazılır — elle ledger kaydı gerekmez.
+   otomatik olarak "auto" bakiyesine yazılır, elle ledger kaydı gerekmez.
 --------------------------------------------------------------------- */
 function parseWeekKeyDate(dateStr){
   const parts = dateStr.split('-').map(Number);
@@ -45,13 +45,13 @@ function autoDiffForStoredWeek(wd, monday){
       if(!p.hours) return;
       const a = day.assignments[p.name];
       // Borç izni: kişi çalışmıyor ama o günün kotası borcuna yazılır (bakiye
-      // eksilir) — "borç alıp izin kullandı" demek, sonra fazla mesaiyle kapanır.
+      // eksilir), "borç alıp izin kullandı" demek, sonra fazla mesaiyle kapanır.
       if(a && a.leave === 'BORC'){ diffs[p.name] -= p.hours; return; }
       if(!isWorking(a)) return;
-      if(a.sundayComp) return;   // Pazar telafisi kaynaklı kısıntı — nötr
+      if(a.sundayComp) return;   // Pazar telafisi kaynaklı kısıntı, nötr
       const dur = (toMin(a.end) - toMin(a.start)) / 60;
       const coversWholeDay = toMin(a.start) <= toMin(oh.open) && toMin(a.end) >= toMin(oh.close);
-      if(coversWholeDay && spanH < p.hours) return;   // dükkan saatinden kaynaklı kısa gün (ör. Pazar) — nötr
+      if(coversWholeDay && spanH < p.hours) return;   // dükkan saatinden kaynaklı kısa gün (ör. Pazar), nötr
       diffs[p.name] += (dur - p.hours);
     });
   }
@@ -140,7 +140,7 @@ function renderLedgerPanel(){
   const entries = ledger.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.ts||0)-(a.ts||0));
   hist.innerHTML = entries.length ? entries.map(e => `
     <div class="ledger-hist-row">
-      <span class="lh-date">${e.date || '—'}</span>
+      <span class="lh-date">${e.date || '-'}</span>
       <span class="lh-name">${e.name}</span>
       <span class="lh-hours ${balClass(Number(e.hours)||0)}">${fmtBal(Number(e.hours)||0)} sa</span>
       <span class="lh-note">${e.note ? String(e.note).replace(/</g,'&lt;') : ''}</span>
@@ -153,7 +153,7 @@ function renderLedgerPanel(){
       const id = b.dataset.id;
       const e = ledger.find(x => x.id === id);
       if(!e) return;
-      if(!confirm(`${e.name} — ${e.date || '—'} tarihli ${fmtBal(Number(e.hours)||0)} saatlik hareket silinsin mi?`)) return;
+      if(!confirm(`${e.name}: ${e.date || '-'} tarihli ${fmtBal(Number(e.hours)||0)} saatlik hareket silinsin mi?`)) return;
       ledger = ledger.filter(x => x.id !== id);
       await saveSettings();
       renderLedger();
@@ -168,13 +168,13 @@ function renderLedgerPanel(){
 // Böylece ekranda her zaman EN SON haftanın rakamları görünür.
 let ledgerBusy = false, ledgerPending = false;
 async function renderLedger(){
-  if(ledgerBusy){ ledgerPending = true; return; }   // çalışıyor — sıraya al
+  if(ledgerBusy){ ledgerPending = true; return; }   // çalışıyor, sıraya al
   ledgerBusy = true;
   try{
     do {
       ledgerPending = false;
       try{ balanceCache = await computeAllBalances(); }
-      catch(e){ /* sessiz geç — bakiye geçici olarak eski kalır */ }
+      catch(e){ /* sessiz geç, bakiye geçici olarak eski kalır */ }
       paintBalanceBadges();
       renderLedgerPanel();
     } while(ledgerPending);      // beklerken yeni istek geldiyse tekrar hesapla

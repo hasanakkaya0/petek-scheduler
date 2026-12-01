@@ -1,5 +1,5 @@
 /* =====================================================================
-   DÜKKÂN SAATLERİ — 8 numaralı panel
+   DÜKKÂN SAATLERİ: 8 numaralı panel
    Her gün için açılış/kapanış saati, TARİHLİ düzenler hâlinde.
    Hesap tarafı (hangi tarihte hangi düzen geçerli) js/utils.js içinde
    (SHOP_HOURS, dowDefaultHours). Burası sadece ayar arayüzü + doğrulama.
@@ -46,9 +46,9 @@ function renderShopHours(){
   if(!kutu) return;
   kutu.innerHTML = SHOP_HOURS.map((e, ei) => {
     const ayniUyari = (ei > 0 && duzenlerAyniMi(SHOP_HOURS[ei - 1], e))
-      ? `<span class="sh-ayni" title="Bu düzen bir öncekiyle birebir aynı, hiçbir şeyi değiştirmiyor">⚠ Bir öncekiyle aynı — gereksiz, silebilirsin (✕)</span>` : '';
+      ? `<span class="sh-ayni" title="Bu düzen bir öncekiyle birebir aynı, hiçbir şeyi değiştirmiyor">⚠ Bir öncekiyle aynı. Gereksiz, silebilirsin (✕)</span>` : '';
     const baslik = ei === 0
-      ? `<b>İlk düzen</b> <span style="color:var(--ink-soft); font-size:11.5px;">— en baştan beri geçerli</span>`
+      ? `<b>İlk düzen</b> <span style="color:var(--ink-soft); font-size:11.5px;">(en baştan beri geçerli)</span>`
       : `<b>Geçerli olduğu ilk tarih:</b>
          <input type="date" class="sh-from" data-e="${ei}" value="${e.from}" style="padding:5px 8px; border-radius:6px; border:1px solid #D6D0C2; font-family:inherit;">`;
     const sil = ei === 0 ? '' : `<button class="blk-del sh-del" data-e="${ei}" title="Bu düzeni sil">✕</button>`;
@@ -69,7 +69,7 @@ function renderShopHours(){
       </tr></thead><tbody>${satirlar}</tbody></table></div>
     </div>`;
   }).join('') + `<div class="hint" style="margin-top:0;">Daha önce oluşturulmuş bir hafta yeni saate göre kendiliğinden
-    değişmez — o haftada <b>✨ Haftayı otomatik oluştur</b>'a basman gerekir (kilitli haftada önce kilidi aç).</div>`;
+    değişmez, o haftada <b>✨ Haftayı otomatik oluştur</b>'a basman gerekir (kilitli haftada önce kilidi aç).</div>`;
 }
 
 // Değişikliği uygula: doğrula → kaydet → ekranı tazele. Geçersizse eski hâle dön.

@@ -4,7 +4,7 @@
 
    Kurallari (saat kotasi, kim nereye bakabilir, asgari kapsama, izin
    gunleri, dukkan saatleri) kullanarak bos haftayi doldurur.
-   Kapatamadigi bosluklari gizlemez — rapor eder, insan duzeltir.
+   Kapatamadigi bosluklari gizlemez: rapor eder, insan duzeltir.
 
    Icindekiler:
      computeOffDays   - kime hangi gun izin verilecek
@@ -17,18 +17,18 @@
         baglantisi kurar; hesaplama ancak butona basilinca calisir.
 ===================================================================== */
 /* ---------------------------------------------------------------------
-   Faz 5 — Otomatik haftalık liste oluşturucu
+   Faz 5: Otomatik haftalık liste oluşturucu
    Kuralları (saat kotası, kim nereye bakabilir, asgari kapsama, izin,
    dükkân saatleri) kullanarak boş haftayı doldurur. Kapatamadığı
-   boşlukları gizlemez — rapor eder, insan düzeltir.
+   boşlukları gizlemez, rapor eder, insan düzeltir.
 --------------------------------------------------------------------- */
 // isFullTime -> js/utils.js dosyasına taşındı
-// Otomatik atama ASLA fazla mesai yazmaz — kimsenin vardiyası günlük saat
+// Otomatik atama ASLA fazla mesai yazmaz, kimsenin vardiyası günlük saat
 // kotasını aşmaz. (Fazla mesai gerçekte olabiliyor, ama onu sistem değil
 // insan yazar; elle girilen saatler olduğu gibi korunur.)
 const MAX1_OVERTIME_MIN = 0;
 // İhtiyaç halinde çağrılan personel (varsa) en az bu kadarlık bir boşluk için
-// çağrılır — çok kısa boşluklar için insan işe çağrılmaz.
+// çağrılır, çok kısa boşluklar için insan işe çağrılmaz.
 const MIN_CALL_IN_MIN = 120;
 // Haftadan haftaya adalet: izin günleri ve kapanış vardiyaları her hafta kaysın
 function weekIndex(){
@@ -39,10 +39,10 @@ function weekIndex(){
 // Her çalışana haftada 1 izin günü (part-time'a 2). İki hedef:
 //  - aynı bölümdekiler aynı gün izinli olmasın
 //  - izinler haftaya dengeli yayılsın (bir gün 6 kişi birden izinli kalmasın)
-// fixedWork: {ad: Set(günIndeksi)} — kullanıcının o güne ELLE "çalışsın" yazıp
+// fixedWork: {ad: Set(günIndeksi)}: kullanıcının o güne ELLE "çalışsın" yazıp
 // sabitlediği günler. Bu günlere izin YAZILAMAZ: yazılsa bile aşağıda sabit
 // vardiya izni ezer ve kişi izinsiz kalırdı (7 gün çalışırdı).
-// DÖNÜŞÜMLÜ İZİN — kişi iki gün arasında haftadan haftaya dönüşüyor.
+// DÖNÜŞÜMLÜ İZİN: kişi iki gün arasında haftadan haftaya dönüşüyor.
 //   prefOff 'weekend-alt' : eski ayar, Cumartesi/Pazar (çift hafta Cmt)
 //   prefOff 'alt'         : iki gün seçilebilir (altDays [a,b]); altPhase hangi
 //                           günün hangi haftaya düşeceğini belirler (formda
@@ -89,7 +89,7 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
   // O gün elle "çalışsın" denmiş mi? (izin günü olarak seçilemez)
   const onFixedWork = (p, d) => fixedWork[p.name] && fixedWork[p.name].has(d);
 
-  // Elle girilmiş izinleri önceden yerleştir — böylece aynı bölümden başka
+  // Elle girilmiş izinleri önceden yerleştir, böylece aynı bölümden başka
   // birine izin verilirken bu günler "dolu" sayılır ve denge doğru hesaplanır.
   ROSTER.forEach(p => {
     if(manualOff[p.name]) manualOff[p.name].forEach(d => {
@@ -104,7 +104,7 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
   const weakZones = (day, extra) => {
     // Sadece KİŞİNİN KENDİ etkisini ölç: bu kişi o gün izin alırsa, baktığı
     // KRİTİK blok (kafe) 2 yetkinin altına düşüyor mu? Günün mutlak inceliğini
-    // ölçmüyoruz — yoksa doğal olarak ince olan Pazar hep cezalanır ve izinler
+    // ölçmüyoruz, yoksa doğal olarak ince olan Pazar hep cezalanır ve izinler
     // Pazar'a hiç düşmezdi. Kafe-dışı kişiler (Kişi H, Kişi I...) için bu 0'dır,
     // yani onların izin günü tamamen dengeye/rastgeleye kalır.
     if(!extra) return 0;
@@ -163,7 +163,7 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
     let best = null, bestScore = Infinity;
     let fb = null, fbScore = Infinity;                     // hiçbir gün uygun değilse yedek
     for(let n=0; n<7; n++){
-      // Taramaya her hafta farklı günden başla — eşit puanlı günlerde izinler
+      // Taramaya her hafta farklı günden başla, eşit puanlı günlerde izinler
       // haftadan haftaya kaysın, hep aynı kişi Pazar çalışmasın.
       const d = (n + wk) % 7;
       if(onAnnual(p, d)) continue;                        // zaten yıllık izinde
@@ -182,14 +182,14 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
       }
       const kasaCap = q => q.primary.includes('KASA') || (q.backup || []).includes('KASA');
       // Kasa'da hep 2 kişi kalsın: Kasa'ya bakabilen (Kişi D/Kişi F/Kişi G)
-      // 3'lüsünden aynı gün 2'si izinli olmasın — kasa mola idaresi + asla boş
+      // 3'lüsünden aynı gün 2'si izinli olmasın, kasa mola idaresi + asla boş
       // kalmasın diye (soft, gerekirse aşılabilir).
       let kasaBias = 0;
       if(kasaCap(p) && offByDay[d].filter(kasaCap).length >= 1) kasaBias = 60;
       // Kişiye özel tercih edilen izin günü (ör. Kişi A Cuma, Kişi B Pazar)
       const prefDayBias = (p.prefOffDay != null && d === p.prefOffDay) ? -50 : 0;
       // Geçen hafta Pazar izinliyse bu hafta izni Çarşamba SONRASINA (Per/Cum)
-      // yönlendir — dinlenme aralığı daha optimal olsun (soft).
+      // yönlendir, dinlenme aralığı daha optimal olsun (soft).
       let restBias = 0;
       if(prevSundayOff.has(p.name)){ if(d === 3 || d === 4) restBias = -25; else if(d < 3) restBias = 12; }
       const score = perDayCount[d]
@@ -199,7 +199,7 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
         + (p.prefOff === 'weekend' && (d === 5 || d === 6) ? -40 : 0)  // hafta sonu izin tercihi
         + altBias;
       if(critBreak){
-        // Kritik/asgari bölümü boşaltır — normalde izin verilmez. Ama kişinin
+        // Kritik/asgari bölümü boşaltır, normalde izin verilmez. Ama kişinin
         // HİÇ uygun günü yoksa (ör. tek tam zamanlı kafe kişisi, diğeri tüm hafta
         // yıllık izinde) kişi 7 gün çalışmasın diye en az zararlı gün yedek tutulur;
         // oluşan açık raporda uyarılır.
@@ -215,16 +215,16 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
   };
 
   // Güçlü tercihli kişileri ÖNCE ata (dönüşümlü hafta sonu / belirli gün / hafta
-  // sonu tercihi) — böcece onlar günlerini kaparlar, diğerleri (Kasa dengesi vb.)
+  // sonu tercihi), böcece onlar günlerini kaparlar, diğerleri (Kasa dengesi vb.)
   // buna göre uyum sağlar ve çakışma azalır.
   const prefRank = p => (zorunluIzinGunu(p) != null ? -1
     : (donusumluIzin(p) ? 0 : (p.prefOffDay != null ? 1 : (p.prefOff === 'weekend' ? 2 : 3))));
   const offOrder = ROSTER.slice().sort((a, b) => prefRank(a) - prefRank(b));
   offOrder.forEach(p => {
-    if(isOnCall(p)) return;                          // ihtiyaç dahilinde — hiç atanmaz
+    if(isOnCall(p)) return;                          // ihtiyaç dahilinde, hiç atanmaz
     // Yıllık izindeyse ayrıca haftalık izin günü verilmez (zaten izinli)
     if(annual[p.name] && annual[p.name].size > 0){ off[p.name] = []; return; }
-    // Elle izin girilmişse (ör. Kişi D'e Pazar) o kişinin haftalık izni odur —
+    // Elle izin girilmişse (ör. Kişi D'e Pazar) o kişinin haftalık izni odur,
     // jeneratör ÜSTÜNE bir izin daha vermez, yoksa kişi iki gün izinli kalır.
     if(hasManualOff(p)){ off[p.name] = []; return; }
     // Haftalık izin günü sayısı kişiye göre ayarlanabilir. Ayarlı değilse
@@ -233,7 +233,7 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
     if(wantOff <= 0){ off[p.name] = []; return; }   // 0 => 6-7 gün çalışır (izin yok)
     // ZORUNLU İZİN GÜNÜ (patron isteği, Aralık 2026): o gün puanlamaya girmeden
     // doğrudan izin yazılır. Kafe/kasa açığı doğarsa izin YİNE verilir, raporda
-    // uyarı çıkar — açığı insan elle kapatır. Tek istisna: o güne elle
+    // uyarı çıkar, açığı insan elle kapatır. Tek istisna: o güne elle
     // "çalışsın" (📌) yazılmışsa elle yazılan kazanır.
     const zt = zorunluIzinGunu(p);
     let d1 = null;
@@ -276,7 +276,7 @@ function makeShift(p, dObj, mode){
     : {start: hhmm(oM), end: hhmm(oM + dur)};
 }
 
-// ORTA VARDİYA — istenen saatte başlayan (ne açılışa ne kapanışa yaslı)
+// ORTA VARDİYA: istenen saatte başlayan (ne açılışa ne kapanışa yaslı)
 // vardiya. Elle yapılan listelerdeki 10:00-21:00, 12:00-21:00 gibi kalıplar.
 function shiftAt(p, dObj, startMin){
   const {open, close} = operatingHours(dObj);
@@ -287,14 +287,14 @@ function shiftAt(p, dObj, startMin){
 }
 
 function generateWeek(){
-  // Elle girilmiş SABİT vardiyalar, yıllık izinler ve borç izinleri korunur —
+  // Elle girilmiş SABİT vardiyalar, yıllık izinler ve borç izinleri korunur,
   // otomatik oluşturma bunlara asla dokunmaz (kişinin o gün işi var vb.).
   const annual = {};
-  const debt = {};         // BORC — elle girilmiş; jeneratör dokunmaz, saatleri
+  const debt = {};         // BORC, elle girilmiş; jeneratör dokunmaz, saatleri
                             // borca yazılır (bkz. js/ledger.js autoDiffForStoredWeek)
-  const manualOff = {};    // elle girilmiş RUTİN izin (İZİNLİ) — kişinin bu haftaki izni sayılır
+  const manualOff = {};    // elle girilmiş RUTİN izin (İZİNLİ): kişinin bu haftaki izni sayılır
   const fixed = {};        // "isim|gün" -> elle girilmiş atama
-  const fixedWork = {};    // {ad: Set(gün)} — elle "çalışsın" denmiş günler (izin verilemez)
+  const fixedWork = {};    // {ad: Set(gün)}: elle "çalışsın" denmiş günler (izin verilemez)
   for(let i=0;i<7;i++){
     const k = fmtDate(addDays(currentMonday, i));
     ROSTER.forEach(p => {
@@ -307,13 +307,13 @@ function generateWeek(){
         fixed[p.name + '|' + i] = JSON.parse(JSON.stringify(a));
         // Elle sabitlenmiş ÇALIŞMA günü: izin dağıtıcı bu güne izin yazmasın.
         // (Yazsaydı birkaç satır aşağıda sabit vardiya izni ezer ve kişi
-        //  izinsiz kalırdı — 7 gün çalışırdı.)
+        //  izinsiz kalırdı, 7 gün çalışırdı.)
         if(isWorking(a)) (fixedWork[p.name] || (fixedWork[p.name] = new Set())).add(i);
       }
     });
   }
   const isFixed = (name, i) => Object.prototype.hasOwnProperty.call(fixed, name + '|' + i);
-  // computeOffDays'e "zaten izinli" olarak annual + borç birlikte gider —
+  // computeOffDays'e "zaten izinli" olarak annual + borç birlikte gider,
   // ikisi de haftalık izin dağıtımında aynı şekilde "dolu gün" sayılır, tek
   // fark geri yazılırken hangi leave türünün yazılacağı (aşağıda ayrı ayrı).
   const annualOrDebt = {};
@@ -329,9 +329,9 @@ function generateWeek(){
   /* -------------------------------------------------------------------
      KAPANIŞ ÜST SINIRI
      İki ayar buraya akar:
-       maxClose  — "haftada en fazla kaç gün geç çıkabilir" (doğrudan sınır)
-       earlyDays — "haftada kaç gün erken çıkar" = O KADAR GÜN KAPANIŞA KALMASIN
-                   (15 Ağustos: eskiden vardiyayı kısaltıyordu, yanlıştı —
+       maxClose, "haftada en fazla kaç gün geç çıkabilir" (doğrudan sınır)
+       earlyDays, "haftada kaç gün erken çıkar" = O KADAR GÜN KAPANIŞA KALMASIN
+                   (15 Ağustos: eskiden vardiyayı kısaltıyordu, yanlıştı,
                     kişi kotasının altında çalışıyordu. Artık saatler tam,
                     sadece o kadar gün kapanışçı yazılmıyor.)
      İkisi de varsa DAHA SIKI olan uygulanır.
@@ -358,7 +358,7 @@ function generateWeek(){
   const report = {gaps: [], moves: [], info: [], lastResort: [], warnings: []};
   const annualNames = Object.keys(annual);
   let supTurn = 0, lastSup = null;   // akşam sorumlusu sırası (aynı kişi üst üste gelmesin)
-  // Kapanış sayacı — haftalık kapanış üst sınırını (ör. Kişi B en fazla 2) takip
+  // Kapanış sayacı, haftalık kapanış üst sınırını (ör. Kişi B en fazla 2) takip
   // eder ve rapordaki dağılım satırını besler.
   const closeCount = {};
   const manualSups = [];             // elle atanmış ve korunan sorumlu günleri
@@ -371,21 +371,21 @@ function generateWeek(){
   }
   if(noOff.length){
     // Sebebi ayır: kişinin tüm günleri elle "çalışsın" diye sabitlenmişse bunu
-    // sistem değil kullanıcı yapmıştır — mesaj da onu söylesin.
+    // sistem değil kullanıcı yapmıştır, mesaj da onu söylesin.
     const hepsiSabit = noOff.filter(n => fixedWork[n] && fixedWork[n].size >= 6);
     const kapsamaYuzunden = noOff.filter(n => !hepsiSabit.includes(n));
     if(hepsiSabit.length){
-      report.warnings.push(`${hepsiSabit.join(', ')} bu hafta izin günü alamadı — neredeyse tüm günleri elle "çalışsın" diye sabitlenmiş (📌). İzin verilebilmesi için en az bir günü çizelgeden serbest bırakman gerekiyor.`);
+      report.warnings.push(`${hepsiSabit.join(', ')} bu hafta izin günü alamadı: neredeyse tüm günleri elle "çalışsın" diye sabitlenmiş (📌). İzin verilebilmesi için en az bir günü çizelgeden serbest bırakman gerekiyor.`);
     }
     if(kapsamaYuzunden.length){
-      report.warnings.push(`${kapsamaYuzunden.join(', ')} bu hafta izin günü alamadı — izinli olsaydı kritik bir bölüm (kafe bloğu gibi) tamamen boş kalacaktı. Yıllık izindekiler döndüğünde ya da o bloğa bakabilecek biri daha yetkilendirildiğinde çözülür.`);
+      report.warnings.push(`${kapsamaYuzunden.join(', ')} bu hafta izin günü alamadı. İzinli olsaydı kritik bir bölüm (kafe bloğu gibi) tamamen boş kalacaktı. Yıllık izindekiler döndüğünde ya da o bloğa bakabilecek biri daha yetkilendirildiğinde çözülür.`);
     }
   }
   zorunluUyari.forEach(z => {
     if(z.sebep === 'sabit'){
-      report.warnings.push(`${z.name}: zorunlu izin günü ${DAY_NAMES[z.day]}, ama o güne elle "çalışsın" yazılmış (📌) — elle yazılan korundu, izin başka güne verildi.`);
+      report.warnings.push(`${z.name}: zorunlu izin günü ${DAY_NAMES[z.day]}, ama o güne elle "çalışsın" yazılmış (📌). Elle yazılan korundu, izin başka güne verildi.`);
     } else {
-      report.warnings.push(`${z.name}: ${DAY_NAMES[z.day]} zorunlu izin günü olduğu için izinli yazıldı, ama o gün kafe/kasa gibi kritik bir bölümde tam zamanlı kimse kalmayabilir — çizelgeden elle kontrol et.`);
+      report.warnings.push(`${z.name}: ${DAY_NAMES[z.day]} zorunlu izin günü olduğu için izinli yazıldı, ama o gün kafe/kasa gibi kritik bir bölümde tam zamanlı kimse kalmayabilir, çizelgeden elle kontrol et.`);
     }
   });
   const fixedKeys = Object.keys(fixed);
@@ -398,7 +398,7 @@ function generateWeek(){
     report.info.push(`Elle girilen sabit vardiyalar korundu: ${list.join(', ')}.`);
   }
 
-  // KAPANIŞ GRUPLARI — aynı gruptaki kişiler (ör. Kişi D + Kişi E) haftada TEK
+  // KAPANIŞ GRUPLARI: aynı gruptaki kişiler (ör. Kişi D + Kişi E) haftada TEK
   // bir hafta içi günü BİRLİKTE kapanış yapsın, başka gün kapanış yapmasın.
   // Ortak günü şimdi seçiyoruz: ikisinin de izinli/sabit olmadığı bir hafta içi.
   const closeGroups = {};
@@ -417,7 +417,7 @@ function generateWeek(){
       }
       groupCloseDay[g] = chosen;
       if(chosen == null){
-        report.warnings.push(`${members.map(m => m.name).join(' + ')} aynı gün kapanış yapamadı — ikisinin de uygun olduğu ortak bir hafta içi günü bulunamadı.`);
+        report.warnings.push(`${members.map(m => m.name).join(' + ')} aynı gün kapanış yapamadı: ikisinin de uygun olduğu ortak bir hafta içi günü bulunamadı.`);
       } else {
         report.info.push(`${members.map(m => m.name).join(' + ')} bu hafta ${DAY_NAMES[chosen]} günü birlikte kapanış yapıyor.`);
       }
@@ -445,7 +445,7 @@ function generateWeek(){
       else if(off[p.name] && off[p.name].includes(i))
         day.assignments[p.name] = {leave:'IZINLI', start:null, end:null, zone:null};
     });
-    // elle girilmiş sabit vardiyaları geri koy ve "atanmış" say — hiçbir geçiş
+    // elle girilmiş sabit vardiyaları geri koy ve "atanmış" say, hiçbir geçiş
     // bunları değiştirmesin
     ROSTER.forEach(p => {
       if(!isFixed(p.name, i)) return;
@@ -465,11 +465,11 @@ function generateWeek(){
     const assigned = new Set();
     ROSTER.forEach(p => { if(isFixed(p.name, i)) assigned.add(p.name); });
 
-    // 1. GEÇİŞ — önce TAKIMLARI kur, sonra vardiyaları dağıt.
+    // 1. GEÇİŞ: önce TAKIMLARI kur, sonra vardiyaları dağıt.
     // Bir bölümde günü kapatmaya yetecek kişi yoksa, fazlalığı olan başka
     // bölümden o işi yapabilen birini ödünç al (esnek kaydırma).
     const span = cM - oM;
-    // Kuralları "bu işi kaç kişi yapabiliyor" sırasına göre işle — en az
+    // Kuralları "bu işi kaç kişi yapabiliyor" sırasına göre işle, en az
     // kişinin bakabildiği bölüm (ör. kafe bloğu) önce yerini alsın.
     const poolSize = rule => ROSTER.filter(p => !isOnCall(p)
       && capableFor(rule, p)).length;
@@ -499,7 +499,7 @@ function generateWeek(){
 
     // ödünç alma. Azami sınırı olmayan kurallarda serbest; "aynı anda tam 1
     // kişi" kurallarında (Fotokopi) sadece o bölüme bakan kimse yoksa 1 kişi
-    // alınır — yoksa kısa/anlamsız vardiyalar üretirdi.
+    // alınır, yoksa kısa/anlamsız vardiyalar üretirdi.
     activeRules.forEach(rule => {
       const team = teams.get(rule.id);
       const maxBorrow = (rule.max === null) ? 5 : (team.length === 0 ? 1 : 0);
@@ -523,7 +523,7 @@ function generateWeek(){
         if(!lender) break;
         if(fromTeam) fromTeam.splice(fromTeam.indexOf(lender), 1);
         team.push(lender);
-        report.moves.push(`${DAY_NAMES[i]} — ${lender.name} ${rule.label} bölümüne kaydırıldı (yedek görev).`);
+        report.moves.push(`${DAY_NAMES[i]}: ${lender.name} ${rule.label} bölümüne kaydırıldı (yedek görev).`);
       }
     });
 
@@ -535,7 +535,7 @@ function generateWeek(){
 
       if(rule.max === 1){
         // Tek kişilik bölüm (Fotokopi): gün, kişiler arasında zincirleme
-        // bölünür — aşağıdaki döngü kapanıştan geriye doğru yürür, yani İLK
+        // bölünür, aşağıdaki döngü kapanıştan geriye doğru yürür, yani İLK
         // işlenen kişi TAM vardiyasını alır, sonrakiler kalanı paylaşır.
         //
         // DÜZELTME (15 Ağustos): eskiden bu sıra personel listesindeki sıraydı.
@@ -572,11 +572,11 @@ function generateWeek(){
         // "sürekli sabahçı" ya da "sürekli akşamcı" yapıyordu. Bunun yerine güne
         // göre değişen, deterministik ama katı A-B-A-B olmayan bir sıra kullan.
         // (weekIndex + gün) tohumlu bir karıştırma: aynı kişi peş peşe hep aynı
-        // rolü almaz, ama saf rastgele de değil — yeniden üretilebilir.
+        // rolü almaz, ama saf rastgele de değil, yeniden üretilebilir.
         // DÜZELTME (15 Ağustos): tohum artık güne değil YALNIZCA HAFTAYA bağlı.
         // Eskiden her gün değiştiği için kişinin vardiyası her gün kayıyordu
         // (ölçüm: haftada 5 farklı saat). Artık sıra hafta boyunca sabit, haftadan
-        // haftaya değişiyor — yani rol rotasyonu gün gün değil, hafta hafta oluyor.
+        // haftaya değişiyor, yani rol rotasyonu gün gün değil, hafta hafta oluyor.
         const roleSeed = weekIndex() + 1;
         const shuffleRank = p => {
           let h = (roleSeed * 2654435761) >>> 0;
@@ -591,16 +591,16 @@ function generateWeek(){
           if(!isWorking(onceki)) return false;
           return toMin(onceki.end) >= toMin(operatingHours(dObjOnce).close);
         };
-        // Rol sıralaması: (1) kapanış sınırı dolan açılışa; (2) DENGE — o ana
+        // Rol sıralaması: (1) kapanış sınırı dolan açılışa; (2) DENGE: o ana
         // kadar ÇOK kapanış yapan açılışa, AZ yapan kapanışa (kapanışlar eşit
-        // dağılsın, feedback: Kişi I 2 / Kişi M 4 olmasın); (3) SOFT desen — yarın
+        // dağılsın, feedback: Kişi I 2 / Kişi M 4 olmasın); (3) SOFT desen, yarın
         // izinliyse bugün sabahçı, dün izinliyse bugün kapanışçı (sabahçı+izin+
         // kapanışçı 3'lüsü); (4) eşitlikte güne göre değişen karıştırma.
         const offTomorrow = p => (off[p.name] || []).includes(i + 1);
         const offYesterday = p => (off[p.name] || []).includes(i - 1);
         const roleRank = p => {
           // Kapanış dengesi: çok kapatan açılışa itilir. Ağırlık 100'den 25'e
-          // düşürüldü — 100 iken kişi bir kapanış yapar yapmaz ertesi gün
+          // düşürüldü, 100 iken kişi bir kapanış yapar yapmaz ertesi gün
           // açılışa fırlıyordu ve vardiyası her gün zıplıyordu. 25 ile denge
           // hâlâ çalışıyor ama hafta içi süreklilik korunuyor.
           let r = -(closeCount[p.name] || 0) * 25;
@@ -620,7 +620,7 @@ function generateWeek(){
         const part = people.filter(p => !isFullTime(p));
         // Kapanış grubu rolü: üye grup gününde kapanış, diğer günlerde açılış
         // yapMALI. Bu rolleri ÖNCE yerleştir, sonra boştakiler eksik rolü
-        // (açılış/kapanış) tamamlasın — böylece bir üye kapanışa gidince
+        // (açılış/kapanış) tamamlasın, böylece bir üye kapanışa gidince
         // bölümün sabahı boş kalmaz.
         // Kapanış grubu rolü. DÜZELTME (15 Ağustos): kişinin kapanış sınırı
         // dolmuşsa grup günü bile olsa KAPANIŞA ZORLANMAZ. Eskiden grup zorlaması
@@ -658,7 +658,7 @@ function generateWeek(){
           if(modes[idx] === 'open') s = makeShift(p, dObj, 'open');
           else if(modes[idx] === 'close') s = makeShift(p, dObj, 'close');
           else {
-            // orta vardiya — açılış/kapanış zaten kapalı, gün ortası güçlensin
+            // orta vardiya, açılış/kapanış zaten kapalı, gün ortası güçlensin
             const dur = p.hours ? p.hours*60 : (cM - oM);
             s = shiftAt(p, dObj, oM + Math.round(((cM - oM) - dur) / 2));
           }
@@ -673,7 +673,7 @@ function generateWeek(){
       }
     });
 
-    // kuralı olmayan görevler (ör. Sevkiyat) — kalanları kendi ana görevine koy.
+    // kuralı olmayan görevler (ör. Sevkiyat), kalanları kendi ana görevine koy.
     // Kapanış grubu üyesiyse grup gününde kapanış, diğer günlerde açılış olur.
     ROSTER.forEach(p => {
       if(isOffToday(p) || assigned.has(p.name) || isOnCall(p) || locked(p)) return;
@@ -690,11 +690,11 @@ function generateWeek(){
 
        Bu blok iki işi otomatik yapar:
          1) Bölümün ASIL sahibinin o gün açılış mı kapanış mı yapacağını seçer.
-            Dönüşümlü — böylece aynı kişi hep sabahçı ya da hep akşamcı olmaz
+            Dönüşümlü: böylece aynı kişi hep sabahçı ya da hep akşamcı olmaz
             (denge). Dün kapanış yaptıysa ya da kapanış sınırı dolduysa açılışa.
          2) Sahibin kapatmadığı ucu, o bölüme bakabilen ve o saatte zaten
             dükkânda olan bir YARDIMCIYA "saat bazlı görev değişimi" (blocks)
-            olarak verir. Yardımcının kendi vardiyası ve bölümü bozulmaz —
+            olarak verir. Yardımcının kendi vardiyası ve bölümü bozulmaz,
             sadece o saat aralığında bu bölüme geçer.
        Yardımcı, kendi bölümünü boş bırakacaksa devir yapılmaz.
        (15 Ağustos: eskiden bu blok 'FOTOKOPI' yazısına sabitlenmişti ve yalnızca
@@ -718,7 +718,7 @@ function generateWeek(){
       }
       // Dönüşümlü taban: hafta ve güne göre değişir (deterministik)
       let acilisYap = ((weekIndex() + i) % 2 === 0);
-      // DİNLENME: dün 21:00'de çıktıysa bugün ERKEN BAŞLAMASIN — kapanış ucunda
+      // DİNLENME: dün 21:00'de çıktıysa bugün ERKEN BAŞLAMASIN, kapanış ucunda
       // kalsın ki 21:00 → 09:00 (12 saat) gibi bir aralık oluşmasın.
       if(dunKapanis) acilisYap = false;
       // Kapanış sınırı dolduysa mecburen açılışa (sınır dinlenmenin önünde gelir,
@@ -747,7 +747,7 @@ function generateWeek(){
         // ya da o bölgenin asgari kuralı olmasın.
         const kendiBolge = pa.zone;
         const kendiKural = activeRules.find(r2 => r2.zones.includes(kendiBolge));
-        if(!kendiKural) return true;                   // kuralı yok — serbestçe geçebilir
+        if(!kendiKural) return true;                   // kuralı yok, serbestçe geçebilir
         const bas2 = Math.max(toMin(pa.start), acikBas);
         const bit2 = Math.min(toMin(pa.end), acikBit);
         for(let m = bas2; m < bit2; m += 30){
@@ -764,15 +764,15 @@ function generateWeek(){
       const bBit = Math.min(toMin(ya.end), acikBit);
       ya.blocks = (ya.blocks || []).filter(b => b.zone !== bolge);
       ya.blocks.push({start: hhmm(bBas), end: hhmm(bBit), zone: bolge});
-      report.moves.push(`${DAY_NAMES[i]} — ${rule.label}: ${sahip.name} `
+      report.moves.push(`${DAY_NAMES[i]}, ${rule.label}: ${sahip.name} `
         + `${acilisYap ? 'açılışta' : 'kapanışta'} (${sa.start}–${sa.end}), `
         + `${hhmm(bBas)}–${hhmm(bBit)} arasını ${yardimci.name} devraldı.`
         + (eskiSaat !== sa.start + '–' + sa.end ? ` [önce ${eskiSaat}]` : ''));
     });
 
-    // 2. GEÇİŞ — kalan boşlukları YEDEK yetenekli personelle kapat
+    // 2. GEÇİŞ: kalan boşlukları YEDEK yetenekli personelle kapat
     // (kendi bölümünde fazlalık olan biri boşluğa kaydırılır)
-    // Bir kuralın açık pencereleri — ayrı ayrı (birleştirilmeden), böylece
+    // Bir kuralın açık pencereleri, ayrı ayrı (birleştirilmeden), böylece
     // sabah açığı ile mola açığı karışmaz ve doldurma tam yerine yapılır
     const gapRuns = rule => {
       const runs = [];
@@ -792,7 +792,7 @@ function generateWeek(){
       return runs;
     };
 
-    // Kuralın saat aralığı DIŞINDA kalan boşluklar — hata değil, bilgi notu.
+    // Kuralın saat aralığı DIŞINDA kalan boşluklar, hata değil, bilgi notu.
     const toleransliBosluklar = rule => {
       const runs = [];
       let runStart = null;
@@ -810,25 +810,25 @@ function generateWeek(){
     };
     const gapOf = rule => { const r = gapRuns(rule); return r.length ? r[0] : null; };
 
-    // AKŞAM SORUMLUSU — vardiyalar kurulduktan SONRA seçilir, çünkü kadrodaki
+    // AKŞAM SORUMLUSU: vardiyalar kurulduktan SONRA seçilir, çünkü kadrodaki
     // biri ancak kapanışa kadar kalıyorsa sorumlu olabilir (ör. Kişi K
     // 19:00'da çıkıyorsa o gün sorumlu yazılamaz). Yöneticilerin çizelgede satırı yok, onlar her zaman uygun.
-    // Pazar bilerek boş — o gün herkes aynı vardiyada (kurallar madde 4).
+    // Pazar bilerek boş, o gün herkes aynı vardiyada (kurallar madde 4).
     if(day.supManual){
       if(day.sup) lastSup = day.sup;
-      manualSups.push(`${DAY_NAMES[i]}: ${day.sup || '— (boş bırakılmış)'}`);
+      manualSups.push(`${DAY_NAMES[i]}: ${day.sup || '(boş bırakılmış)'}`);
     } else if(dObj.getDay() === 0){
       day.sup = null;
     } else {
       const eligible = SUP_POOL.filter(p => {
         const r = ROSTER.find(x => x.name === p.name);
-        if(!r) return true;                          // kadroda satırı yok — yönetici
+        if(!r) return true;                          // kadroda satırı yok, yönetici
         if(isOffToday(r)) return false;
         const a = day.assignments[p.name];
         return isWorking(a) && toMin(a.end) >= cM;   // kapanışa kadar kalıyor mu?
       });
       // Kapanışa kalmıyor ama bölümünde asgari kapsama kuralı yoksa (ör. Kişi K
-      // Bey / Sevkiyat) vardiyasını kapanışa çekmek güvenli — o da aday olsun.
+      // Bey / Sevkiyat) vardiyasını kapanışa çekmek güvenli, o da aday olsun.
       const retimeable = SUP_POOL.filter(p => {
         const r = ROSTER.find(x => x.name === p.name);
         if(!r || isOffToday(r) || eligible.includes(p) || locked(r)) return false;
@@ -845,17 +845,17 @@ function generateWeek(){
       if(picked && retimeable.includes(picked)){
         const a = day.assignments[pick];
         const s = makeShift(ROSTER.find(x => x.name === pick), dObj, 'close');
-        report.moves.push(`${DAY_NAMES[i]} — ${pick} akşam sorumlusu olduğu için vardiyası kapanışa çekildi (${a.start}–${a.end} → ${s.start}–${s.end}).`);
+        report.moves.push(`${DAY_NAMES[i]}: ${pick} akşam sorumlusu olduğu için vardiyası kapanışa çekildi (${a.start}–${a.end} → ${s.start}–${s.end}).`);
         a.start = s.start; a.end = s.end;
       }
       const skipped = SUP_POOL.filter(p => ROSTER.some(x => x.name === p.name) && !cands.includes(p));
       skipped.forEach(p => {
         const a = day.assignments[p.name];
-        if(isWorking(a)) report.info.push(`${DAY_NAMES[i]} — ${p.name} akşam sorumlusu olamaz: vardiyası ${a.end}'de bitiyor ve bölümü boşalmadan kapanışa çekilemiyor.`);
+        if(isWorking(a)) report.info.push(`${DAY_NAMES[i]}: ${p.name} akşam sorumlusu olamaz, çünkü vardiyası ${a.end}'de bitiyor ve bölümü boşalmadan kapanışa çekilemiyor.`);
       });
     }
 
-    // KİŞİYE TANIMLI GÜN İÇİ KAYDIRMALAR — profilinde "her gün 18:00–21:00
+    // KİŞİYE TANIMLI GÜN İÇİ KAYDIRMALAR, profilinde "her gün 18:00–21:00
     // Fotokopi" gibi bir tanım varsa, vardiyasıyla kesişen kısmı uygulanır.
     ROSTER.forEach(p => {
       if(!p.dayBlocks || !p.dayBlocks.length || locked(p)) return;
@@ -871,7 +871,7 @@ function generateWeek(){
       });
     });
 
-    // toplam ihlal dakikası (hem eksik hem azami aşımı) — kaydırmanın işe
+    // toplam ihlal dakikası (hem eksik hem azami aşımı), kaydırmanın işe
     // yarayıp yaramadığını ölçmek için
     const totalGapScore = () => {
       let n = 0;
@@ -911,19 +911,19 @@ function generateWeek(){
         if(applied){
           const fromZone = ZONE_MAP[prev.zone];
           const a = day.assignments[cand.name];
-          report.moves.push(`${DAY_NAMES[i]} — ${rule.label} boşluğu ${cand.name} ile kapatıldı (${fromZone ? fromZone.label + '→' : ''}${ZONE_MAP[zone].label}, ${a.start}–${a.end}).`);
+          report.moves.push(`${DAY_NAMES[i]}: ${rule.label} boşluğu ${cand.name} ile kapatıldı (${fromZone ? fromZone.label + '→' : ''}${ZONE_MAP[zone].label}, ${a.start}–${a.end}).`);
           if(!gapOf(rule)) break;
         }
       }
     });
 
     // NOT: "Erken çıkış" ARTIK VARDİYA KISALTMIYOR (15 Ağustos düzeltmesi).
-    // Eskiden bu günlerde kişinin vardiyası 2 saat kısaltılıyordu — yani kişi
+    // Eskiden bu günlerde kişinin vardiyası 2 saat kısaltılıyordu, yani kişi
     // günlük kotasının ALTINDA çalışıyordu. Kullanıcının kastı bu değilmiş:
     // "erken çıkış" = O GÜN KAPANIŞA KALMASIN demek. Herkes tam saatini çalışır.
     // Bu artık kapanış üst sınırına çevrilerek uygulanıyor (bkz. kapanisSiniri).
 
-    // KRİTİK KURAL GEÇİŞİ — kafe/roman/oyuncak/sanatsal bloğu asla boş kalmasın.
+    // KRİTİK KURAL GEÇİŞİ: kafe/roman/oyuncak/sanatsal bloğu asla boş kalmasın.
     // Bu bloğa yalnızca bu bölgeleri yetkin kişiler bakabilir, o yüzden burada
     // boşluk kalmasına izin verilmez: gerekirse başka bölümden biri buraya alınır.
     activeRules.filter(r => r.critical).forEach(rule => {
@@ -959,13 +959,13 @@ function generateWeek(){
         }
         const from = ZONE_MAP[prev.zone];
         const a = day.assignments[cand.name];
-        report.moves.push(`${DAY_NAMES[i]} — ${rule.label} boş kalmasın diye ${cand.name} buraya alındı (${from ? from.label + '→' : ''}${ZONE_MAP[zone].label}, ${a.start}–${a.end}).`);
+        report.moves.push(`${DAY_NAMES[i]}: ${rule.label} boş kalmasın diye ${cand.name} buraya alındı (${from ? from.label + '→' : ''}${ZONE_MAP[zone].label}, ${a.start}–${a.end}).`);
       }
     });
 
-    // Erken çıkış kritik bir bloğu boş bırakıyorsa geri al — kafe bloğu her
+    // Erken çıkış kritik bir bloğu boş bırakıyorsa geri al, kafe bloğu her
     // şeyin önünde gelir (ör. Kişi C izinliyken Kişi A erken çıkamaz).
-    // SAAT BAZLI GÖREV DEĞİŞİMİ ile boşluk doldurma — kişinin vardiyasını
+    // SAAT BAZLI GÖREV DEĞİŞİMİ ile boşluk doldurma, kişinin vardiyasını
     // bozmadan, sadece boşluk saatlerinde başka bölüme geçmesini sağlar
     // (ör. Kişi G 09–19 kırtasiyede ama 19:00'dan sonra kasaya bakar).
     const blockFill = rule => {
@@ -986,7 +986,7 @@ function generateWeek(){
         blocks.push({start: hhmm(ovS), end: hhmm(ovE), zone});
         if(totalGapScore() < before){
           const own = ZONE_MAP[a.zone];
-          report.moves.push(`${DAY_NAMES[i]} — ${p.name} ${hhmm(ovS)}–${hhmm(ovE)} arası ${ZONE_MAP[zone].label} bölümüne geçiyor${own ? ` (asıl görevi ${own.label})` : ''}.`);
+          report.moves.push(`${DAY_NAMES[i]}: ${p.name} ${hhmm(ovS)}–${hhmm(ovE)} arası ${ZONE_MAP[zone].label} bölümüne geçiyor${own ? ` (asıl görevi ${own.label})` : ''}.`);
           return true;
         }
         blocks.pop();
@@ -994,12 +994,12 @@ function generateWeek(){
       }
       return false;
     };
-    // Fotokopi (max=1) sabah açığını OTOMATİK doldurma — patron "sabah açığı
+    // Fotokopi (max=1) sabah açığını OTOMATİK doldurma, patron "sabah açığı
     // önemli değil, insan kararına kalsın" dedi (Kişi K'i 09–11 fotokopiye itme).
     // Akşam devri (Kişi J) ayrı ele alınıyor; burada max=1 bölgeler atlanır.
     activeRules.filter(r => r.max !== 1).forEach(rule => { let g = 0; while(gapOf(rule) && g++ < 6 && blockFill(rule)); });
 
-    // Bu günün gerçek kapanışlarını say (tüm kaydırmalar bittikten sonra) —
+    // Bu günün gerçek kapanışlarını say (tüm kaydırmalar bittikten sonra),
     // haftalık kapanış üst sınırı buna göre uygulanır. Dükkânın tamamını kapsayan
     // günler (ör. Pazar 11:00–20:00) "geç çıkış" sayılmaz, kimsenin tercihi değil.
     const wholeDay = span <= 600;
@@ -1010,7 +1010,7 @@ function generateWeek(){
       closeCount[p.name] = (closeCount[p.name] || 0) + 1;
     });
 
-    // SON ÇARE — başka kimse kapatamıyorsa "ihtiyaç halinde çağrılan" personel
+    // SON ÇARE: başka kimse kapatamıyorsa "ihtiyaç halinde çağrılan" personel
     // (UI'dan işaretlenmişse) çağrılır. Çok kısa boşluklar için çağrılmaz.
     activeRules.forEach(rule => {
       let g = 0;
@@ -1028,7 +1028,7 @@ function generateWeek(){
         const en = Math.min(cM, st + dur);
         day.assignments[p.name] = {leave:'NONE', start:hhmm(st), end:hhmm(en), zone};
         if(totalGapScore() < before){
-          report.lastResort.push(`${DAY_NAMES[i]} — ${rule.label} boşluğu için ${p.name} çağrıldı (son çare, ${hhmm(st)}–${hhmm(en)}).`);
+          report.lastResort.push(`${DAY_NAMES[i]}: ${rule.label} boşluğu için ${p.name} çağrıldı (son çare, ${hhmm(st)}–${hhmm(en)}).`);
         } else {
           day.assignments[p.name] = prev;
           break;
@@ -1036,7 +1036,7 @@ function generateWeek(){
       }
     });
 
-    // 3. FİNAL TARAMA — geriye ne kaldıysa dürüstçe raporla + kim kapatabilir
+    // 3. FİNAL TARAMA: geriye ne kaldıysa dürüstçe raporla + kim kapatabilir
     activeRules.forEach(rule => {
       gapRuns(rule).forEach(gap => {
       const working = ROSTER.filter(p => !isOffToday(p) && isWorking(day.assignments[p.name])
@@ -1044,29 +1044,29 @@ function generateWeek(){
       const offButCapable = ROSTER.filter(p => !isOnCall(p) && isOffToday(p)
         && capableFor(rule, p));
       let who, fixable = false;
-      if(working.length){ who = `${working.map(p => p.name).join(' / ')} o gün çalışıyor — saatleri elden düzenlenirse kapanabilir (sistem kendi çözemedi)`; fixable = true; }
+      if(working.length){ who = `${working.map(p => p.name).join(' / ')} o gün çalışıyor, saatleri elden düzenlenirse kapanabilir (sistem kendi çözemedi)`; fixable = true; }
       else if(offButCapable.length) who = `bu işi yapabilenler bugün izinli (${offButCapable.map(p => p.name).join(', ')})`;
-      else { const o = ROSTER.find(isOnCall); who = o ? `bu işi yapabilecek kimse yok — ${o.name} çağrılabilir` : 'bu işi yapabilecek kimse yok'; }
+      else { const o = ROSTER.find(isOnCall); who = o ? `bu işi yapabilecek kimse yok, ${o.name} çağrılabilir` : 'bu işi yapabilecek kimse yok'; }
       report.gaps.push({day: DAY_NAMES[i], label: rule.label, window: `${hhmm(gap.start)}–${hhmm(gap.end)}`, who, fixable});
       });
 
-      // Kuralın saat aralığı dışında kalan boşluklar — HATA DEĞİL, sadece bilgi.
+      // Kuralın saat aralığı dışında kalan boşluklar, HATA DEĞİL, sadece bilgi.
       // (ör. "Fotokopi 11:00–21:00" kuralında sabah 09:00–11:00 boş kalabilir.)
       toleransliBosluklar(rule).forEach(bos => {
-        report.info.push(`${DAY_NAMES[i]} — ${rule.label} ${hhmm(bos.start)}–${hhmm(bos.end)} arası boş `
-          + `(kural ${kuralSaatMetni(rule)} arasında geçerli, bu saat dışarıda — sorun değil).`);
+        report.info.push(`${DAY_NAMES[i]}: ${rule.label} ${hhmm(bos.start)}–${hhmm(bos.end)} arası boş `
+          + `(kural ${kuralSaatMetni(rule)} arasında geçerli, bu saat dışarıda, sorun değil).`);
       });
     });
 
   }
 
-  // Vardiya adaleti özeti — bu hafta kim kaç kapanış aldı
+  // Vardiya adaleti özeti, bu hafta kim kaç kapanış aldı
   const closings = {};
   for(let i=0;i<7;i++){
     const k = fmtDate(addDays(currentMonday, i));
     const oh = operatingHours(addDays(currentMonday, i));
     const op = toMin(oh.open), cl = toMin(oh.close);
-    const wholeDay = (cl - op) <= 600;   // Pazar gibi kısa günler herkes için aynı — sayılmaz
+    const wholeDay = (cl - op) <= 600;   // Pazar gibi kısa günler herkes için aynı, sayılmaz
     ROSTER.forEach(p => {
       const a = weekData.days[k].assignments[p.name];
       if(!isWorking(a) || toMin(a.end) < cl) return;
@@ -1076,15 +1076,15 @@ function generateWeek(){
   }
   const closeLine = Object.entries(closings).sort((a,b) => b[1]-a[1])
     .map(([n,c]) => `${n.split(' ')[0]}: ${c}`).join(' · ');
-  if(closeLine) report.info.push(`Kapanış vardiyası dağılımı — ${closeLine}`);
+  if(closeLine) report.info.push(`Kapanış vardiyası dağılımı: ${closeLine}`);
 
   if(manualSups.length){
-    report.info.push(`Elle atanan akşam sorumluları korundu — ${manualSups.join(', ')}.`);
+    report.info.push(`Elle atanan akşam sorumluları korundu: ${manualSups.join(', ')}.`);
   }
-  report.info.push('Diğer günlerde akşam sorumlusu sıralı bir öneri olarak atandı — elle değiştirdiğin gün kilitlenir.');
+  report.info.push('Diğer günlerde akşam sorumlusu sıralı bir öneri olarak atandı, elle değiştirdiğin gün kilitlenir.');
   const oc2 = ROSTER.filter(isOnCall).map(p => p.name);
-  if(oc2.length) report.info.push(`${oc2.join(', ')} atanmadı — ihtiyaç dahilinde çağrılıyor.`);
-  // KAPANIŞ DENGELEME (son geçiş) — aynı bölgede ÇOK kapatanla AZ kapatanı,
+  if(oc2.length) report.info.push(`${oc2.join(', ')} atanmadı, ihtiyaç dahilinde çağrılıyor.`);
+  // KAPANIŞ DENGELEME (son geçiş), aynı bölgede ÇOK kapatanla AZ kapatanı,
   // kapsama bozulmadan takas eder (biri açıp biri kapatıyorsa rolleri değiştirir).
   // Yapısal kapatıcılar (kapanış grubu, part-time, kapanış sınırı olan, Fotokopi
   // devri/blok, kilitli, akşam sorumlusu) dokunulmaz kalır. Feedback: Kişi I 2 /
@@ -1136,7 +1136,7 @@ function generateWeek(){
     }
   })();
 
-  // PAZAR TELAFİSİ (patron insiyatifi) — Pazar çalışan personelin haftalık toplamı,
+  // PAZAR TELAFİSİ (patron insiyatifi), Pazar çalışan personelin haftalık toplamı,
   // tam 6 günlük kotanın 1 saat altına insin (10 saatçi 60→59, 9 saatçi 54→53).
   // ÖNEMLİ: Pazar zaten 9 saat (11:00–20:00). Yani 10 saatçi Pazar'da zaten 1 saat
   // eksik yapıyor → haftalık kendiliğinden 59, ekstra kısıntı YOK. 9 saatçi Pazar'da
@@ -1175,7 +1175,7 @@ function generateWeek(){
           relevant = true;
           const c = rule.zones.reduce((s, z) => s + (cov[z] ? cov[z].length : 0), 0);
           if(c - 1 >= rule.min){ surplus += (c - 1 - rule.min); continue; }
-          // p çıkınca asgari bozulur — bir YARDIMCI, o bölgedeki bloğunu bu
+          // p çıkınca asgari bozulur, bir YARDIMCI, o bölgedeki bloğunu bu
           // pencereyi kapatacak şekilde öne/geriye çekip boşluğu EMEBİLİR mi?
           // (ör. Kişi H 1 saat erken çıkınca Kişi J'in Fotokopi bloğu 1 saat uzar.)
           let emen = null;
@@ -1205,19 +1205,19 @@ function generateWeek(){
         best.a.early = true;                                    // kota-altı uyarısını bastır
         best.a.sundayComp = true;
         const emNote = best.absorbs.length ? ` (${best.absorbs[0].q.name} devraldı)` : '';
-        report.moves.push(`${p.name} — Pazar telafisi: ${DAY_NAMES[best.i]} günü ${Math.round(deduct/60*10)/10} saat kısaldı${emNote} (${best.a.start}–${best.a.end}).`);
+        report.moves.push(`${p.name}, Pazar telafisi: ${DAY_NAMES[best.i]} günü ${Math.round(deduct/60*10)/10} saat kısaldı${emNote} (${best.a.start}–${best.a.end}).`);
       } else {
-        report.info.push(`${p.name} — Pazar telafisi uygulanamadı: kısaltılabilecek uygun bir hafta içi günü yok.`);
+        report.info.push(`${p.name}: Pazar telafisi uygulanamadı, kısaltılabilecek uygun bir hafta içi günü yok.`);
       }
     });
   }
 
   /* ---------------------------------------------------------------------
-     SON KONTROL — kapanış sınırı tutturulabildi mi?
+     SON KONTROL: kapanış sınırı tutturulabildi mi?
      "Haftada N gün kapanışa kalmasın" ayarı her zaman sağlanamaz: bir bölümde
      yalnızca 2 kişi varsa ve dükkân ikisinin vardiyasından uzun süre açıksa,
      HER GÜN birinin kapatması gerekir. Böyle bir durumda sessiz kalmak yerine
-     sebebiyle birlikte raporlanır — kullanıcı ya kadroya birini ekler ya da
+     sebebiyle birlikte raporlanır, kullanıcı ya kadroya birini ekler ya da
      beklentisini bilerek değiştirir.
   --------------------------------------------------------------------- */
   {
@@ -1232,22 +1232,22 @@ function generateWeek(){
         && q.primary.some(z => p.primary.includes(z))).length;
       const sebepler = [];
       if(ayniIs <= 2) sebepler.push(`${p.primary.map(z => ZONE_MAP[z] ? ZONE_MAP[z].label : z).join('/')} bölümüne yalnızca ${ayniIs} kişi bakıyor, her gün birinin kapatması gerekiyor`);
-      if(p.closeGroup) sebepler.push(`"${p.closeGroup}" kapanış grubunda — grup haftada bir gün birlikte kapanış yapıyor (grubu kaldırırsan bu gün de düşer)`);
+      if(p.closeGroup) sebepler.push(`"${p.closeGroup}" kapanış grubunda, grup haftada bir gün birlikte kapanış yapıyor (grubu kaldırırsan bu gün de düşer)`);
       asanlar.push(`${p.name}: ${yapilan} kapanış yaptı (istenen en fazla ${sinir})`
-        + (sebepler.length ? ' — ' + sebepler.join('; ') : ''));
+        + (sebepler.length ? '. Sebep: ' + sebepler.join('; ') : ''));
     });
     if(asanlar.length){
-      report.warnings.push(`⚠ Kapanış sınırı tutturulamadı — ${asanlar.join('; ')}. `
+      report.warnings.push(`⚠ Kapanış sınırı tutturulamadı: ${asanlar.join('; ')}. `
         + `Bu ayarın uygulanabilmesi için o bölüme bakabilen bir kişi daha gerekiyor.`);
     }
   }
 
   /* ---------------------------------------------------------------------
-     SON KONTROL — kimse izinsiz kalmasın
+     SON KONTROL: kimse izinsiz kalmasın
      Yukarıdaki adımların herhangi biri (izin dağıtımı, sabit vardiyalar,
      boşluk doldurma, Pazar telafisi) yanlışlıkla birinin tek izin gününü
      yiyebilir. Bu blok üretilen çizelgeyi baştan tarar ve 7 gün çalışan
-     kimse varsa RAPORDA AÇIKÇA UYARIR — sessizce geçmez.
+     kimse varsa RAPORDA AÇIKÇA UYARIR, sessizce geçmez.
   --------------------------------------------------------------------- */
   {
     const izinsiz = [];
@@ -1272,7 +1272,7 @@ function generateWeek(){
 function renderGenReport(report){
   // Jeneratörün ne yaptığını SAKLA; ekranı canlı durum paneli çizer.
   // (Eskiden burası ekranı doğrudan yazıyordu ve kullanıcı elle değişiklik
-  //  yapınca rapor donup kalıyordu — "bildirimler hep sabit" şikâyeti buydu.)
+  //  yapınca rapor donup kalıyordu, "bildirimler hep sabit" şikâyeti buydu.)
   sonOlusturmaRaporu = report;
   sonOlusturmaZamani = report ? new Date() : null;
   if(typeof renderCanliDurum === 'function'){ renderCanliDurum(); return; }
@@ -1302,7 +1302,7 @@ function renderGenReportEski(report){
     html += report.warnings.map(w => `<div class="g-gap">⚠ ${w}</div>`).join('');
   }
 
-  // AÇIKLAR — güne göre gruplu, iki kategoride
+  // AÇIKLAR: güne göre gruplu, iki kategoride
   const groupByDay = list => {
     const m = new Map();
     list.forEach(g => { if(!m.has(g.day)) m.set(g.day, []); m.get(g.day).push(g); });
@@ -1312,7 +1312,7 @@ function renderGenReportEski(report){
       `</div>`).join('');
   };
   if(shortStaffed.length){
-    html += `<div class="g-sec">Personel yetersiz — o gün bu işi yapabilecek kimse yok (${shortStaffed.length})</div>` + groupByDay(shortStaffed);
+    html += `<div class="g-sec">Personel yetersiz: o gün bu işi yapabilecek kimse yok (${shortStaffed.length})</div>` + groupByDay(shortStaffed);
   }
   if(fixable.length){
     html += `<div class="g-sec">Elle müdahale gerekiyor (${fixable.length})</div>` + groupByDay(fixable);
@@ -1354,7 +1354,7 @@ document.getElementById('btnGenerate').addEventListener('click', async () => {
       const asg = pw.days && pw.days[sunKey] && pw.days[sunKey].assignments;
       if(asg) ROSTER.forEach(p => { const a = asg[p.name]; if(isOffLeave(a)) prevSundayOff.add(p.name); });
     }
-  }catch(e){ /* geçen hafta yok — tercih uygulanmaz */ }
+  }catch(e){ /* geçen hafta yok, tercih uygulanmaz */ }
   undoKaydet();
   const report = generateWeek();
   renderGrid();

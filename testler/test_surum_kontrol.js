@@ -1,5 +1,5 @@
 /* ============================================================
-   YENI SURUM SERIDI TESTI ("Programin yeni surumu hazir — Yenile")
+   YENI SURUM SERIDI TESTI ("Programin yeni surumu hazir: Yenile")
    Bkz. js/surum-kontrol.js, index.html (yeniSurum seridi)
    ============================================================ */
 (async () => {

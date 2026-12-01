@@ -1,5 +1,5 @@
 /* ============================================================
-   GORSEL (PNG) — UZUN YAZILAR KESILMEZ, IKI SATIRA BOLUNUR
+   GORSEL (PNG): UZUN YAZILAR KESILMEZ, IKI SATIRA BOLUNUR
    Sikayet: "Kişi F Han…", "Kişi Mnur H.", "Mağaza sor…" kesiliyordu. Cozum: isimler,
    bolum adlari ve aksam sorumlusu sigmazsa IKI SATIRA bolunur (yazi KUCULTULMEZ);
    aksam sorumlusu sutunu 150 -> 100 px. Bkz. js/export-png.js (satirlaraBol, satirlariYaz)

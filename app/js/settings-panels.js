@@ -1,5 +1,5 @@
 /* =====================================================================
-   AYAR PANELLERI — Personel, Bolum ve Kural yonetimi
+   AYAR PANELLERI: Personel, Bolum ve Kural yonetimi
    Programin 3, 4 ve 5 numarali panelleri.
 
      Personel yonetimi : kadroyu ekle/duzenle/sil, yetkiler, saatler
@@ -10,12 +10,12 @@
         Yuklendiginde sadece butonlarin tiklama baglantilarini kurar.
 ===================================================================== */
 /* ---------------------------------------------------------------------
-   Personel yönetimi — kadro artık arayüzden düzenlenir
+   Personel yönetimi: kadro artık arayüzden düzenlenir
 --------------------------------------------------------------------- */
 let editingPerson = null;   // düzenlenen kişinin adı, yeni kişide null
 
 function zoneLabels(ids){
-  return (ids || []).map(id => ZONE_MAP[id] ? ZONE_MAP[id].label : id).join(', ') || '—';
+  return (ids || []).map(id => ZONE_MAP[id] ? ZONE_MAP[id].label : id).join(', ') || '-';
 }
 
 function movePerson(name, dir){
@@ -37,7 +37,7 @@ function personelSatiri(p, idx){
   if(p.hasRow === false) tags.push('<span class="ptag">çizelgede yok</span>');
   if(p.startWeek) tags.push(`<span class="ptag">${p.startWeek} tarihinden itibaren</span>`);
   if(p.endWeek) tags.push(`<span class="ptag oncall">${p.endWeek} haftasında ayrıldı</span>`);
-  /* "Bu hafta kadroda değil" — ileri tarihli startWeek'i olan kişi henüz
+  /* "Bu hafta kadroda değil", ileri tarihli startWeek'i olan kişi henüz
      işe başlamadığı için çizelgede çıkmaz, ama ayrılmış da değildir; bu yüzden
      ana listede durur. Uyarı olmazsa "niye çizelgede yok?" diye aranıyordu.
      (Refactor sırasında düşmüştü, geri kondu.) */
@@ -68,7 +68,7 @@ function personelSatiri(p, idx){
     <td class="pcell"><b>${p.name}</b><br><span style="font-size:10.5px;color:var(--ink-soft)">${p.type}${p.hours ? ' · ' + p.hours + ' sa' : ''}</span></td>
     <td class="pcell">${zoneLabels(p.primary)}</td>
     <td class="pcell" style="color:var(--ink-soft)">${zoneLabels(p.backup)}</td>
-    <td class="pcell">${tags.join(' ') || '—'}</td>
+    <td class="pcell">${tags.join(' ') || '-'}</td>
     <td class="pcell"><button class="pedit" data-name="${p.name}">düzenle</button>${p.endWeek
       ? ` <button class="pedit pyeniden" data-name="${p.name}" title="Ayrılma kaydını kaldırır; geçmişi aynı kayıtta devam eder">yeniden işe al</button> <button class="pedit pbirlestir" data-name="${p.name}" title="Aynı kişinin başka bir kaydıyla birleştir">birleştir…</button>` : ''}</td>
   </tr>`;
@@ -81,7 +81,7 @@ const PERSONEL_BASLIK = `<thead><tr>
   </tr></thead>`;
 
 /* Ayrılan personel ANA LİSTEDE GÖRÜNMEZ (kullanıcı isteği: "işten çıkan
-   personel 3. kısımda hep kalıyor, canımızı sıkıyor"). Ama silinmiyor da —
+   personel 3. kısımda hep kalıyor, canımızı sıkıyor"). Ama silinmiyor da,
    geçmiş haftalardaki vardiyaları ve Borç/Alacak kayıtları onlara bağlı.
    Bu yüzden aşağıda katlanır bir "Ayrılan personel" bölümüne alınıyorlar;
    oradan görülebilir, düzenlenebilir, gerekirse tamamen silinebilir. */
@@ -95,16 +95,16 @@ function renderPeople(){
   t.innerHTML = PERSONEL_BASLIK + '<tbody>'
     + aktifler.map(x => personelSatiri(x.p, x.idx)).join('') + '</tbody>';
 
-  // Ayrılanlar — ana listenin altında, katlanmış halde
+  // Ayrılanlar, ana listenin altında, katlanmış halde
   const kutu = document.getElementById('ayrilanKutu');
   if(kutu){
     if(!ayrilanlar.length){ kutu.innerHTML = ''; }
     else {
       kutu.innerHTML = `<details class="ayrilan-det">
-        <summary>Ayrılan personel (${ayrilanlar.length}) — geçmiş kayıtları için saklanıyor</summary>
+        <summary>Ayrılan personel (${ayrilanlar.length}): geçmiş kayıtları için saklanıyor</summary>
         <div class="hint" style="margin:6px 0 10px;">
-          Bu kişiler çizelgede görünmez ama <b>geçmiş haftalardaki vardiyaları ve
-          Borç/Alacak kayıtları durur</b>. Tamamen kaldırmak istersen "düzenle" →
+          Bu kişiler çizelgede görünmez ama geçmiş haftalardaki vardiyaları ve
+          Borç/Alacak kayıtları durur. Tamamen kaldırmak istersen "düzenle" →
           <b>Tamamen sil</b>.
         </div>
         <div style="overflow-x:auto;"><table class="grid">${PERSONEL_BASLIK}<tbody>${
@@ -194,7 +194,7 @@ function openPerson(name){
   document.getElementById('personOverlay').classList.add('show');
 }
 
-/* DÖNÜŞÜMLÜ İZİN alanı — "İzin günü tercihi" = "Dönüşümlü — iki günü kendim seçeyim"
+/* DÖNÜŞÜMLÜ İZİN alanı, "İzin günü tercihi" = "Dönüşümlü: iki günü kendim seçeyim"
    seçilince açılır. "Ekranda açık olan haftada hangisi" cevabı kayıtta altPhase'e
    çevrilir (generator.js donusumFazi), böylece sonraki haftalar kendiliğinden döner. */
 const DONUSUM_GUNLER = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
@@ -290,7 +290,7 @@ document.getElementById('pSave').addEventListener('click', async () => {
     if(oldName !== name) await renamePersonInWeek(oldName, name);
   } else {
     // YENİ personel: bu HAFTADAN İTİBAREN kadroda sayılır. Geçmiş haftalar
-    // etkilenmez — biten bir haftanın çizelgesi sonradan gelen biri yüzünden
+    // etkilenmez, biten bir haftanın çizelgesi sonradan gelen biri yüzünden
     // değişmemeli.
     rec.startWeek = fmtDate(currentMonday);
     PEOPLE.push(rec);
@@ -302,7 +302,7 @@ document.getElementById('pSave').addEventListener('click', async () => {
   renderPeople(); renderGrid(); renderValidation(); scheduleSave();
 });
 
-/* Personel çıkarma — HER ZAMAN "bu haftadan itibaren".
+/* Personel çıkarma, HER ZAMAN "bu haftadan itibaren".
    Geçmiş haftalardaki vardiyaları ve Borç/Alacak kayıtları OLDUĞU GİBİ KALIR;
    o haftalarda gerçekten çalıştı, bordro oradan hesaplanıyor.
    Kullanıcıya tarih sorulmaz, program kendisi kaydeder. */
@@ -332,9 +332,9 @@ document.getElementById('pDelete').addEventListener('click', async () => {
   renderPeople(); renderGrid(); renderValidation(); scheduleSave();
 });
 
-/* TAMAMEN SİL — kişiyi GEÇMİŞ, BUGÜN ve GELECEK bütün haftalardan siler.
+/* TAMAMEN SİL: kişiyi GEÇMİŞ, BUGÜN ve GELECEK bütün haftalardan siler.
    "Kadrodan çıkar"dan farkı: o, geçmişi koruyup sadece bu haftadan itibaren
-   listeden düşürür (işten ayrılanlar için). Bu ise hiçbir iz bırakmaz —
+   listeden düşürür (işten ayrılanlar için). Bu ise hiçbir iz bırakmaz,
    yalnızca yanlış eklenmiş / hiç çalışmamış kişiler için.
    Kayıtlı tüm week:* kayıtları taranıp kişinin atamaları ve sorumlu olduğu
    günler temizlenir, sonra kayıt geri yazılır. Geri alınamaz. */
@@ -388,7 +388,7 @@ document.getElementById('pPurge').addEventListener('click', async () => {
     + `» BU İŞLEM GERİ ALINAMAZ
 
 `
-    + `İşten ayrılan biri için bunu KULLANMA — onun için "Kadrodan çıkar" var,
+    + `İşten ayrılan biri için bunu KULLANMA, onun için "Kadrodan çıkar" var,
 `
     + `o geçmiş kayıtları korur.
 
@@ -421,18 +421,18 @@ Emin misin?`)) return;
     + `${sonuc.silinenLedger} Borç/Alacak hareketi silindi`);
 });
 
-// Bir kişi yeniden adlandırılınca sadece mevcut hafta değil — geçmişte kayıtlı
+// Bir kişi yeniden adlandırılınca sadece mevcut hafta değil, geçmişte kayıtlı
 // TÜM haftalar ve Borç/Alacak defterindeki hareketleri de yeni isme
 // taşınır. Yoksa geçmiş atamalar/bakiye eski isimde "kayıp" kalırdı.
 async function renamePersonInWeek(oldName, newName){
-  // Mevcut (bellekteki) hafta — hemen güncellenir, kaydı çağıran yer yapar (scheduleSave).
+  // Mevcut (bellekteki) hafta, hemen güncellenir, kaydı çağıran yer yapar (scheduleSave).
   Object.values(weekData.days).forEach(d => {
     if(d.assignments[oldName]){ d.assignments[newName] = d.assignments[oldName]; delete d.assignments[oldName]; }
     if(d.sup === oldName) d.sup = newName;
   });
   ledger.forEach(e => { if(e.name === oldName) e.name = newName; });   // saveSettings() çağıran yerde kaydedilecek
 
-  // Geçmişte kayıtlı diğer haftalar (mevcut hafta hariç — o zaten yukarıda güncellendi)
+  // Geçmişte kayıtlı diğer haftalar (mevcut hafta hariç, o zaten yukarıda güncellendi)
   const curKey = 'week:' + fmtDate(currentMonday);
   try{
     const weekKeys = await store.listKeys('week:');
@@ -453,7 +453,7 @@ async function renamePersonInWeek(oldName, newName){
       });
       if(changed) await store.set(k, JSON.stringify(wd));
     }
-  }catch(e){ /* geçmiş haftalar taranamadı — en azından mevcut hafta güncellendi */ }
+  }catch(e){ /* geçmiş haftalar taranamadı, en azından mevcut hafta güncellendi */ }
 }
 
 // Yeni eklenen personelin mevcut haftada boş hücresi olsun
@@ -478,7 +478,7 @@ function renderZones(){
   const t = document.getElementById('zoneTable');
   t.innerHTML = `<thead><tr><th style="text-align:left">Bölüm</th><th style="text-align:left">Bu bölüme bakabilenler</th><th></th></tr></thead><tbody>` +
     ZONES.map(z => {
-      const who = PEOPLE.filter(p => canCover(p, z.id)).map(p => p.name.split(' ')[0]).join(', ') || '—';
+      const who = PEOPLE.filter(p => canCover(p, z.id)).map(p => p.name.split(' ')[0]).join(', ') || '-';
       return `<tr>
         <td class="pcell"><span class="chip" style="background:${z.color}">${z.label}</span></td>
         <td class="pcell" style="color:var(--ink-soft)">${who}</td>
@@ -564,7 +564,7 @@ function renderRules(){
         <td class="pcell" style="color:var(--ink-soft)">${zoneLabels(r.zones)}</td>
         <td class="pcell">en az ${r.min}${r.max != null ? ` · en fazla ${r.max}` : ''}
           ${(r.from || r.to) ? `<br><span style="font-size:10.5px;color:var(--burgundy)">⏱ ${kuralSaatMetni(r)}</span>` : ''}</td>
-        <td class="pcell">${tags.join(' ') || '—'}</td>
+        <td class="pcell">${tags.join(' ') || '-'}</td>
         <td class="pcell"><button class="pedit" data-id="${r.id}">düzenle</button></td>
       </tr>`;
     }).join('') + `</tbody>`;

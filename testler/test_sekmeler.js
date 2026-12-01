@@ -1,5 +1,5 @@
 /* ============================================================
-   SEKME TESTI — Cizelge / Sayaclar / Ayarlar
+   SEKME TESTI: Cizelge / Sayaclar / Ayarlar
    Paneller silinmez, sadece gizlenir; her panel bir sekmeye bagli
    olmali ve sekme degisince dogru paneller gorunmeli.
    ============================================================ */

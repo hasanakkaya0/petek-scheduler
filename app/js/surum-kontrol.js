@@ -3,7 +3,7 @@
    Program açık bir sekmede günlerce durabilir; bu arada yeni sürüm yayınlanmış
    olabilir. Burada her 5 dakikada bir (ve sekmeye geri dönünce) ana sayfanın
    sürüm damgası (?v=ZAMAN, bkz. surumle.js) sunucudan okunur; açık olandan
-   daha yeniyse sayfanın üstünde "Yeni sürüm hazır — ↻ Yenile" şeridi çıkar.
+   daha yeniyse sayfanın üstünde "Yeni sürüm hazır: ↻ Yenile" şeridi çıkar.
 
    Sürüm damgası olmayan ortamlarda (dosya olarak açılmış, tek dosyalık paket) hiçbir şey yapmaz.
    NOT: Bu dosya yenileAdresi'nin bulunduğu utils.js'ten sonra yüklenir.

@@ -5,7 +5,7 @@
 
    Yıl sınırı doğru ele alınır: bir hafta iki yıla yayılabilir
    (ör. 28 Aralık – 3 Ocak). Bu yüzden hafta bazında değil, GÜN BAZINDA
-   sayılır — her gün kendi yılına yazılır. Yıl değişince sayaç sıfırdan
+   sayılır, her gün kendi yılına yazılır. Yıl değişince sayaç sıfırdan
    başlar, eski yılların sayısı bozulmadan durur (yıl seçicisinden bakılır).
 
    NOT: Bu dosya index.html ana kodundan ÖNCE yüklenir.
@@ -65,7 +65,7 @@ async function renderYillikIzin(){
       let sayim = {};
       try{ sayim = await yillikIzinleriTara(); }catch(e){ /* sessiz geç */ }
 
-      // Yıl seçici — veride bulunan yıllar + içinde bulunduğumuz yıl
+      // Yıl seçici, veride bulunan yıllar + içinde bulunduğumuz yıl
       const yillar = new Set(Object.keys(sayim).map(Number));
       yillar.add(new Date().getFullYear());
       yillar.add(currentMonday.getFullYear());
@@ -97,8 +97,8 @@ async function renderYillikIzin(){
           return `<tr>
             <td class="pcell"><b>${p.name}</b></td>
             <td class="pcell"><span class="izintag ${g ? 'var' : 'yok'}">${g} gün</span></td>
-            ${hakVarMi ? `<td class="pcell">${hakVar ? p.izinHakki + ' gün' : '—'}</td>
-              <td class="pcell">${hakVar ? `<span class="izintag ${kalan < 0 ? 'asim' : (kalan === 0 ? 'yok' : 'var')}">${kalan} gün</span>` : '—'}</td>` : ''}
+            ${hakVarMi ? `<td class="pcell">${hakVar ? p.izinHakki + ' gün' : '-'}</td>
+              <td class="pcell">${hakVar ? `<span class="izintag ${kalan < 0 ? 'asim' : (kalan === 0 ? 'yok' : 'var')}">${kalan} gün</span>` : '-'}</td>` : ''}
           </tr>`;
         }).join('') +
         `<tr><td class="pcell" style="border-top:2px solid var(--ink)"><b>TOPLAM</b></td>
@@ -113,7 +113,7 @@ async function renderYillikIzin(){
           const top = ROSTER.reduce((s,p) => s + ((sayim[y] || {})[p.name] || 0), 0);
           return `${y}: ${top} gün`;
         });
-        ozetEl.textContent = satirlar.length > 1 ? 'Yıllara göre toplam — ' + satirlar.join('  ·  ') : '';
+        ozetEl.textContent = satirlar.length > 1 ? 'Yıllara göre toplam: ' + satirlar.join('  ·  ') : '';
       }
     } while(izinTaramaBekliyor);
   } finally {

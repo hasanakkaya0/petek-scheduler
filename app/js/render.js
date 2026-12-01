@@ -11,7 +11,7 @@
    atıldıktan sonra) kilitlenir. Kilitli haftada:
      - "Haftayı otomatik oluştur" ÇALIŞMAZ  (yanlışlıkla yeniden dağıtımı önler)
      - "Haftayı sıfırla" ÇALIŞMAZ
-     - Elle düzenlemeler SERBEST kalır — acil bir durumda geçmişe dönük
+     - Elle düzenlemeler SERBEST kalır, acil bir durumda geçmişe dönük
        değişiklik yapılabilsin diye (patron isteyebilir).
    Kilit haftanın kendi kaydında tutulur, yedeğe de dahil olur.
 --------------------------------------------------------------------- */
@@ -25,7 +25,7 @@ function haftaKilitli(){
    değişmez. Faydalı ama görünmez olursa zararlı: sabit hücre biriktikçe
    çizelge yeniden düzenlenemez hale gelir ve açıklar artar. Bu yüzden
    sayıları gezinme çubuğunda hep görünür tutulur (bilgi amaçlı).
-   Sabitler TOPLU olarak kaldırılamaz — kullanıcı isteği: bir günü serbest
+   Sabitler TOPLU olarak kaldırılamaz (kullanıcı isteği): bir günü serbest
    bırakmak için o hücreye tıklayıp "Serbest" seçmek gerekir.
 --------------------------------------------------------------------- */
 function sabitHucreSay(){
@@ -53,7 +53,7 @@ function renderPinBadge(){
 function kilitEngeli(islem){
   if(!haftaKilitli()) return false;
   alert(`Bu hafta kilitli 🔒\n\n"${islem}" işlemi kilitli haftada yapılamaz.\n\n`
-      + `Tek tek hücreleri elle düzenlemeye devam edebilirsin — kilit yalnızca\n`
+      + `Tek tek hücreleri elle düzenlemeye devam edebilirsin, kilit yalnızca\n`
       + `toplu yeniden dağıtımı engeller.\n\n`
       + `Gerçekten yeniden dağıtmak istiyorsan önce üstteki\n`
       + `"🔓 Kilidi aç" düğmesine bas.`);
@@ -74,7 +74,7 @@ function renderWeekLock(){
   dugme.textContent = kilitli ? '🔓 Kilidi aç' : '🔒 Haftayı kilitle';
   dugme.title = kilitli
     ? 'Kilidi açarsan otomatik oluşturma ve sıfırlama yeniden kullanılabilir olur.'
-    : 'Hafta kesinleştiyse kilitle — yanlışlıkla yeniden dağıtılmasını önler.';
+    : 'Hafta kesinleştiyse kilitle, böylece yanlışlıkla yeniden dağıtılmaz.';
   dugme.style.borderColor = kilitli ? 'var(--amber)' : '';
   dugme.style.color = kilitli ? 'var(--amber)' : '';
   dugme.style.fontWeight = kilitli ? '700' : '';
@@ -84,12 +84,12 @@ function renderWeekLock(){
     const b = document.getElementById(id);
     if(!b) return;
     b.style.opacity = kilitli ? '.4' : '';
-    b.title = kilitli ? 'Hafta kilitli — önce kilidi açman gerekiyor' : '';
+    b.title = kilitli ? 'Hafta kilitli. Önce kilidi açman gerekiyor.' : '';
   });
 }
 
 /* ---------------------------------------------------------------------
-   Render — üst gezinme + spine legend
+   Render: üst gezinme + spine legend
 --------------------------------------------------------------------- */
 function renderHeader(){
   const sunday = addDays(currentMonday,6);
@@ -105,16 +105,16 @@ function renderLegend(){
 }
 function renderFooter(){
   const el = document.getElementById('footNote');
-  if(typeof Bulut !== 'undefined' && Bulut.aktif()) el.innerHTML = 'Veriler <b>bulutta</b> (Firebase) saklanır — izin verilen hesaplarla giriş yapan her bilgisayar aynı veriyi görür, ayrıca yedek göndermeye gerek yok. Yine de ara sıra <b>Yedek al (JSON)</b> ile bir kopya indirmen iyi olur.';
+  if(typeof Bulut !== 'undefined' && Bulut.aktif()) el.innerHTML = 'Veriler bulutta (Firebase) saklanır: izin verilen hesaplarla giriş yapan her bilgisayar aynı veriyi görür, ayrıca yedek göndermeye gerek yok. Yine de ara sıra <b>Yedek al (JSON)</b> ile bir kopya indirmen iyi olur.';
   else if(hasCloud) el.innerHTML = 'Veriler bu sohbette (Claude) saklanır. Cihazlar arası taşımak için <b>Yedek al (JSON)</b> ile indirip, indirdiğin dosyada <b>Yedekten yükle</b> ile geri alabilirsin.';
-  else if(hasLocal) el.innerHTML = 'Veriler bu tarayıcıda (bu cihazda) saklanır — dosyayı çift tıklayıp açtığında da kayıt tutulur. Başka bir cihaza taşımak için <b>Yedek al (JSON)</b> kullan.';
-  else el.innerHTML = 'Bu ortamda kalıcı kayıt yapılamıyor — değişiklikler sadece bu oturumda geçerli. Kaybetmemek için <b>Yedek al (JSON)</b> ile indir.';
+  else if(hasLocal) el.innerHTML = 'Veriler bu tarayıcıda (bu cihazda) saklanır, dosyayı çift tıklayıp açtığında da kayıt tutulur. Başka bir cihaza taşımak için <b>Yedek al (JSON)</b> kullan.';
+  else el.innerHTML = 'Bu ortamda kalıcı kayıt yapılamıyor, değişiklikler sadece bu oturumda geçerli. Kaybetmemek için <b>Yedek al (JSON)</b> ile indir.';
 }
 
 /* ---------------------------------------------------------------------
-   Render — ana grid (SÜTUN = çalışan, SATIR = gün) + akşam sorumlusu sütunu
+   Render: ana grid (SÜTUN = çalışan, SATIR = gün) + akşam sorumlusu sütunu
 --------------------------------------------------------------------- */
-// Güne özel dükkan açılış/kapanış saati — günün yanındaki ⚙'dan ayarlanır.
+// Güne özel dükkan açılış/kapanış saati, günün yanındaki ⚙'dan ayarlanır.
 // Ayarlanınca "Haftayı otomatik oluştur" o güne göre planlama yapar.
 // dowDefaultHours -> js/utils.js (tarihli dükkân saatleri)
 function openDayHours(dateStr){
@@ -126,7 +126,7 @@ function openDayHours(dateStr){
   const isTime = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test((t||'').trim());
   const dayNm = DAY_NAMES[dObj.getDay() === 0 ? 6 : dObj.getDay()-1];
   const openV = prompt(
-    `${dayNm} ${dateStr} — dükkan AÇILIŞ saati (varsayılan ${def.open}).\n` +
+    `${dayNm} ${dateStr}: dükkan AÇILIŞ saati (varsayılan ${def.open}).\n` +
     `Örn. 10:00. Boş bırakıp Tamam'a basarsan bu gün varsayılana döner.`,
     cur ? cur.open : def.open);
   if(openV === null) return;                             // iptal
@@ -134,7 +134,7 @@ function openDayHours(dateStr){
     undoKaydet();
     delete d.customHours; scheduleSave(); renderGrid(); renderValidation(); return;
   }
-  const closeV = prompt(`${dayNm} ${dateStr} — dükkan KAPANIŞ saati (varsayılan ${def.close}).\nÖrn. 19:00.`, cur ? cur.close : def.close);
+  const closeV = prompt(`${dayNm} ${dateStr}: dükkan KAPANIŞ saati (varsayılan ${def.close}).\nÖrn. 19:00.`, cur ? cur.close : def.close);
   if(closeV === null) return;
   if(!isTime(openV) || !isTime(closeV)){ alert('Saat biçimi SS:DD olmalı (ör. 10:00).'); return; }
   if(toMin(closeV.trim()) - toMin(openV.trim()) < 60){ alert('Kapanış, açılıştan en az 1 saat sonra olmalı.'); return; }
@@ -144,7 +144,7 @@ function openDayHours(dateStr){
   // Kilitli haftada yeniden oluşturmayı teklif bile etme.
   if(haftaKilitli()){
     alert('Güne özel saat kaydedildi.\n\nHafta kilitli olduğu için çizelge yeniden '
-        + 'oluşturulmadı — vardiyaları elle düzenleyebilirsin.');
+        + 'oluşturulmadı, vardiyaları elle düzenleyebilirsin.');
     return;
   }
   if(confirm('Bu güne özel saat ayarlandı. Haftayı bu saate göre yeniden oluşturmak ister misin?')){
@@ -166,7 +166,7 @@ function renderGrid(){
     </th>`).join('');
   const thead = `<thead><tr><th class="corner"></th>${empHeads}<th class="supcol">Akşam<br>Sorumlusu</th></tr></thead>`;
 
-  const supOptions = ['<option value="">— yok —</option>']
+  const supOptions = ['<option value="">yok</option>']
     .concat(SUP_POOL.map(p => `<option value="${p.name}">${p.name}</option>`)).join('');
 
   const tbody = '<tbody>' + days.map((d,i) => {
@@ -177,14 +177,16 @@ function renderGrid(){
       const dolu = a && (isWorking(a) || a.leave !== 'NONE');
       return `<td class="cell" data-date="${key}" data-name="${p.name}"${dolu ? ' draggable="true"' : ''}>${cellContent(a)}</td>`;
     }).join('');
-    // Akşam sorumlusu: ESKİ görünüm geri alındı (26 Ekim) — "sade" hâli birbirinden ayrışmıyordu.
+    // Akşam sorumlusu: ESKİ görünüm geri alındı (26 Ekim), "sade" hâli birbirinden ayrışmıyordu.
     const supCell = `<td class="supcell">
       <select data-date="${key}">${supOptions}</select>
       ${weekData.days[key].supManual ? `<div class="supmanual">📌 elle atandı <button class="sup-free" data-date="${key}">serbest bırak</button></div>` : ''}
     </td>`;
     // BUGÜN: bu hafta içindeyse bugünün satırı renkli ve "bugün" etiketli
     const bugunMu = key === fmtDate(new Date());
-    return `<tr${bugunMu ? ' class="bugun"' : ''}><td class="daycol">${dayLabel(i)}${bugunMu ? '<span class="bugun-etiket">bugün</span>' : ''}<button class="dayhours-gear" data-date="${key}" title="Bu güne özel dükkan saati">⚙</button><span class="daynum">${pad(d.getDate())}.${pad(d.getMonth()+1)}</span>${weekData.days[key].customHours ? `<span class="customhrs" title="Bu güne özel saat">${weekData.days[key].customHours.open}–${weekData.days[key].customHours.close}</span>` : ''}</td>${empCells}${supCell}</tr>`;
+    // Cumartesi/Pazar satırı hafifçe ayrışsın (i: 5,6). Bugün vurgusu her zaman öne geçer.
+    const siniflar = [bugunMu ? 'bugun' : '', (i >= 5 && !bugunMu) ? 'haftasonu' : ''].filter(Boolean).join(' ');
+    return `<tr${siniflar ? ` class="${siniflar}"` : ''}><td class="daycol">${dayLabel(i)}${bugunMu ? '<span class="bugun-etiket">bugün</span>' : ''}<button class="dayhours-gear" data-date="${key}" title="Bu güne özel dükkan saati">⚙</button><span class="daynum">${pad(d.getDate())}.${pad(d.getMonth()+1)}</span>${weekData.days[key].customHours ? `<span class="customhrs" title="Bu güne özel saat">${weekData.days[key].customHours.open}–${weekData.days[key].customHours.close}</span>` : ''}</td>${empCells}${supCell}</tr>`;
   }).join('') + '</tbody>';
 
   table.innerHTML = thead + tbody + weeklyFooter();
@@ -207,7 +209,7 @@ function renderGrid(){
     sel.addEventListener('change', () => {
       undoKaydet();
       weekData.days[key].sup = sel.value || null;
-      weekData.days[key].supManual = true;   // elle atandı — otomatik oluşturma dokunmaz
+      weekData.days[key].supManual = true;   // elle atandı, otomatik oluşturma dokunmaz
       scheduleSave();
       renderGrid();
       renderValidation();
@@ -248,7 +250,7 @@ function weeklyFooter(){
       if(isWorking(a)){
         days++;
         const oh = operatingHours(addDays(currentMonday, i));
-        // Vardiyası kapanışa kadar süren her gün kapanış sayılır — Pazar günü
+        // Vardiyası kapanışa kadar süren her gün kapanış sayılır, Pazar günü
         // herkes full çalıştığı için Pazar da kapanış olarak sayılır.
         if(toMin(a.end) >= toMin(oh.close)) closes++;
       }
@@ -271,7 +273,7 @@ function weeklyFooter(){
 function cellContent(a){
   // 📌 işareti HER ZAMAN görünür (kilitli haftada da): elle değiştirilen hücreyi görmenin tek yolu bu.
   // (26 Ekim'de kilitli haftada gizlenmişti; kullanıcı itiraz etti, geri alındı.)
-  const pin = a.manual ? `<span class="pinmark" title="sabit — otomatik oluşturma değiştirmez">📌</span>` : '';
+  const pin = a.manual ? `<span class="pinmark" title="sabit, otomatik oluşturma değiştirmez">📌</span>` : '';
   if(a.leave === 'IZINLI') return `<div class="zslot"><span class="chip leave">İzinli</span>${pin}</div>`;
   if(a.leave === 'YILLIK') return `<div class="zslot"><span class="chip leaveY">Y. İzin</span>${pin}</div>`;
   if(a.leave === 'BORC') return `<div class="zslot"><span class="chip leaveB">Borç</span>${pin}</div>`;
@@ -286,7 +288,7 @@ function cellContent(a){
 }
 
 /* =====================================================================
-   SÜRÜKLE-BIRAK — vardiyayı başka hücreye kopyala
+   SÜRÜKLE-BIRAK: vardiyayı başka hücreye kopyala
    Örnek: Kişi E'nın Salı vardiyasını sürükleyip Kişi D'in Çarşamba
    hücresine bırakırsan aynı vardiya oraya kopyalanır.
 
@@ -300,16 +302,16 @@ function cellContent(a){
 let surukKaynak = null;      // {dateStr, name}
 /* ---------------------------------------------------------------------
    GENEL GERİ AL
-   Çizelgeyi değiştiren her işlemden ÖNCE undoKaydet() çağrılır — o anki
+   Çizelgeyi değiştiren her işlemden ÖNCE undoKaydet() çağrılır, o anki
    haftanın tam bir kopyası bir yığına konur. Üstteki "↶ Geri al" düğmesi
    yığından son kopyayı çıkarıp geri yükler; art arda basılırsa birkaç
    adım geriye gidilebilir (en fazla UNDO_LIMIT adım).
-   Yalnızca ŞU AN görüntülenen haftanın çizelgesini kapsar — personel/
+   Yalnızca ŞU AN görüntülenen haftanın çizelgesini kapsar, personel/
    kural ayarları ve borç/alacak kayıtları dahil değil (bunlar ayrı, tüm
    haftalar arasında paylaşılan veriler, "hangi haftadayken geri aldın"
    karmaşası yaratmasın diye bilerek dışarıda bırakıldı).
    Hafta değişince (ileri/geri gezinme, yedekten yükleme) yığın boşalır
-   — bkz. loadWeek() içindeki undoTemizle() çağrısı.
+   bkz. loadWeek() içindeki undoTemizle() çağrısı.
 --------------------------------------------------------------------- */
 const UNDO_LIMIT = 20;
 let undoYigin = [];
@@ -329,7 +331,7 @@ function undoTemizle(){
 function geriAl(){
   while(undoYigin.length){
     const son = undoYigin.pop();
-    if(son.monday !== fmtDate(currentMonday)) continue;   // başka haftaya ait — normalde olmaz, atla
+    if(son.monday !== fmtDate(currentMonday)) continue;   // başka haftaya ait, normalde olmaz, atla
     weekData = son.data;
     scheduleSave();
     renderGrid();
@@ -394,7 +396,7 @@ function vardiyaKopyala(kaynak, hedef){
 
   undoKaydet();   // hedefin eski hâli geri al yığınına gitti
 
-  // Kopyala — sabit (manual) durumu KAYNAKTAKİ gibi gider
+  // Kopyala, sabit (manual) durumu KAYNAKTAKİ gibi gider
   const yeni = JSON.parse(JSON.stringify(k));
   weekData.days[hedef.dateStr].assignments[hedef.name] = yeni;
 

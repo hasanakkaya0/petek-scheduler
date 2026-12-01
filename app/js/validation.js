@@ -63,7 +63,7 @@ function coverageAt(dateObj, dateStr, minute){
   });
   // Akşam sorumlusu SADECE 19:00'dan kapanışa kadar kasaya bakan bir yedek olarak
   // sayılır (kapanış artık ayarlı: dükkân saatleri 8. panel). Kadroda satırı olan
-  // biri sorumluysa (ör. Kişi K), ancak o saatte hâlâ dükkândaysa sayılır —
+  // biri sorumluysa (ör. Kişi K), ancak o saatte hâlâ dükkândaysa sayılır,
   // 19:00'da çıkıyorsa kasayı kapatamaz.
   if(supRuleEnabled && day.sup && minute >= 19*60 && minute < toMin(operatingHours(dateObj).close)){
     const supEmp = ROSTER.find(p => p.name === day.sup);
@@ -81,7 +81,7 @@ function coverageAt(dateObj, dateStr, minute){
 }
 
 /* Bu güne HİÇ vardiya girilmiş mi? Girilmemişse (boş hafta ya da kullanıcı henüz o güne
-   gelmemiş) eksik/kapsama listesi üretilmez — "35 sorun" gibi korkutucu bir liste yerine
+   gelmemiş) eksik/kapsama listesi üretilmez, "35 sorun" gibi korkutucu bir liste yerine
    kısa bir yönlendirme gösterilir. Gün dolmaya başlayınca (elle ya da otomatik) kontrol açılır. */
 function gunDoluMu(dateStr){
   const g = weekData && weekData.days && weekData.days[dateStr];
@@ -116,8 +116,8 @@ function renderTimeline(){
       if(gunBos) return `<div class="tseg off" data-tip="${hh} · henüz vardiya girilmemiş"></div>`;
 
       if(!gecerli){
-        // Kuralın saat aralığı dışı — gri gösterilir, ihlal sayılmaz.
-        if(count < rule.min) bilgiler.push(`${hh} — ${rule.label} boş (kural bu saatte geçerli değil)`);
+        // Kuralın saat aralığı dışı, gri gösterilir, ihlal sayılmaz.
+        if(count < rule.min) bilgiler.push(`${hh}: ${rule.label} boş (kural bu saatte geçerli değil)`);
         return `<div class="tseg off" data-tip="${hh} · kural geçerli değil (${count} kişi)"></div>`;
       }
 
@@ -125,11 +125,11 @@ function renderTimeline(){
       if(bad) kotu.push({m, count});
       return `<div class="tseg ${bad?'bad':'ok'}" data-tip="${hh} · ${count} kişi"></div>`;
     }).join('');
-    // Ardışık ve aynı kişi sayılı yarım saatler TEK satıra birleşir: "19:00–21:00 — Fotokopi: 0 kişi"
+    // Ardışık ve aynı kişi sayılı yarım saatler TEK satıra birleşir: "19:00–21:00: Fotokopi: 0 kişi"
     for(let ilk = 0; ilk < kotu.length;){
       let son = ilk;
       while(son + 1 < kotu.length && kotu[son + 1].m === kotu[son].m + 30 && kotu[son + 1].count === kotu[ilk].count) son++;
-      violations.push(`${hhmm(kotu[ilk].m)}–${hhmm(kotu[son].m + 30)} — ${rule.label}: ${kotu[ilk].count} kişi (kural: min ${rule.min}${rule.max?', max '+rule.max:''})`);
+      violations.push(`${hhmm(kotu[ilk].m)}–${hhmm(kotu[son].m + 30)} ${rule.label}: ${kotu[ilk].count} kişi (kural: min ${rule.min}${rule.max?', max '+rule.max:''})`);
       ilk = son + 1;
     }
     const saatNot = (rule.from || rule.to)
@@ -140,11 +140,11 @@ function renderTimeline(){
   // Kuralın saat aralığı dışındaki boşlukları tek satırda özetle (hata değil)
   const bilgiOzet = bilgiler.length
     ? `<div class="info-item" style="margin-top:8px;">ℹ ${bilgiler.length} yarım saatlik boşluk var ama `
-      + `kuralların geçerli olmadığı saatlerde — sorun değil.</div>`
+      + `kuralların geçerli olmadığı saatlerde, sorun değil.</div>`
     : '';
 
   if(gunBos){
-    violEl.innerHTML = `<div class="none">Bu gün henüz doldurulmamış — vardiya girilince (elle ya da ✨ Haftayı otomatik oluştur ile) kapsama burada kontrol edilir.</div>`;
+    violEl.innerHTML = `<div class="none">Bu gün henüz doldurulmamış: vardiya girilince (elle ya da ✨ Haftayı otomatik oluştur ile) kapsama burada kontrol edilir.</div>`;
   } else if(violations.length === 0){
     violEl.innerHTML = `<div class="none">✓ Bu gün için aktif kurallara göre kapsama sorunu yok.</div>` + bilgiOzet;
   } else {
@@ -159,7 +159,7 @@ function renderWeekWarnings(){
   const isOff = a => a && (a.leave === 'IZINLI' || a.leave === 'YILLIK');
   let html = '';
 
-  // 1) hafta sonu çift izin — sadece RUTİN izinde (İZİNLİ) bilgi olarak gösterilir.
+  // 1) hafta sonu çift izin, sadece RUTİN izinde (İZİNLİ) bilgi olarak gösterilir.
   // Patron insiyatifiyle verilebiliyor, ayrıca yıllık izin haftalarca sürebilir:
   // bu yüzden engel değil, sadece hatırlatma. (Jeneratör kendisi asla üretmez.)
   const routineOff = a => a && a.leave === 'IZINLI';
@@ -168,13 +168,13 @@ function renderWeekWarnings(){
     routineOff(weekData.days[sunKey].assignments[p.name])
   ).map(p => p.name);
   if(offBoth.length){
-    html += `<div class="info-head">ℹ Hafta sonu çift izin (rutin) — patron insiyatifiyle verilebilir</div>`
-      + offBoth.map(n => `<div class="info-item">${n} — hem Cumartesi hem Pazar izinli</div>`).join('');
+    html += `<div class="info-head">ℹ Hafta sonu çift izin (rutin), patron insiyatifiyle verilebilir</div>`
+      + offBoth.map(n => `<div class="info-item">${n}: hem Cumartesi hem Pazar izinli</div>`).join('');
   }
 
   // 2) günlük saat kotası (kurallar.md madde 5)
   //    kota ALTI  -> gerçek hata (eksik çalışma)
-  //    kota ÜSTÜ  -> normal (personel eksikliğinde uzayan mesai) — sadece bilgi notu
+  //    kota ÜSTÜ  -> normal (personel eksikliğinde uzayan mesai), sadece bilgi notu
   const under = [], over = [];
   ROSTER.forEach(p => {
     if(!p.hours) return;
@@ -189,8 +189,8 @@ function renderWeekWarnings(){
       const spanH = (toMin(oh.close) - toMin(oh.open)) / 60;
       const coversWholeDay = toMin(a.start) <= toMin(oh.open) && toMin(a.end) >= toMin(oh.close);
       if(diff < -0.01 && !a.early && !a.sundayComp && !(coversWholeDay && spanH < p.hours))
-        under.push(`${p.name} — ${DAY_NAMES[i]}: ${a.start}–${a.end} = ${dur} saat (kota ${p.hours}, ${(-diff)} saat eksik)`);
-      else if(diff > 0.01) over.push(`${p.name} — ${DAY_NAMES[i]}: ${a.start}–${a.end} = ${dur} saat (kota ${p.hours}, +${diff} saat fazla mesai)`);
+        under.push(`${p.name}, ${DAY_NAMES[i]}: ${a.start}–${a.end} = ${dur} saat (kota ${p.hours}, ${(-diff)} saat eksik)`);
+      else if(diff > 0.01) over.push(`${p.name}, ${DAY_NAMES[i]}: ${a.start}–${a.end} = ${dur} saat (kota ${p.hours}, +${diff} saat fazla mesai)`);
     });
   });
   if(under.length){
@@ -198,11 +198,13 @@ function renderWeekWarnings(){
       + under.map(t => `<div class="viol-item">${t}</div>`).join('');
   }
   if(over.length){
-    html += `<div class="info-head" style="margin-top:12px;">ℹ Kota üstü mesai (${over.length}) — personel eksikliğinde normal</div>`
-      + over.map(t => `<div class="info-item">${t}</div>`).join('');
+    // Rutin bilgi (personel eksikliğinde normal): uzun liste olduğu için katlı gelir,
+    // başlığa tıklayınca açılır. Eksik saat gibi uyarılar açık kalır.
+    html += `<details class="info-katla"><summary class="info-head" style="margin-top:12px;">ℹ Kota üstü mesai (${over.length}): personel eksikliğinde normal</summary>`
+      + over.map(t => `<div class="info-item">${t}</div>`).join('') + `</details>`;
   }
 
-  // 3) akşam sorumlusu kapanışa kadar kalıyor mu? (sadece kadrodakiler için —
+  // 3) akşam sorumlusu kapanışa kadar kalıyor mu? (sadece kadrodakiler için,
   // yöneticilerin çizelgede satırı yok, onlar her zaman uygun)
   const supIssues = [];
   keys.forEach((key, i) => {
@@ -211,9 +213,9 @@ function renderWeekWarnings(){
     const a = d.assignments[d.sup];
     const close = toMin(operatingHours(addDays(currentMonday, i)).close);
     if(!isWorking(a))
-      supIssues.push(`${DAY_NAMES[i]} — ${d.sup} akşam sorumlusu yazılmış ama o gün çalışmıyor`);
+      supIssues.push(`${DAY_NAMES[i]}: ${d.sup} akşam sorumlusu yazılmış ama o gün çalışmıyor`);
     else if(toMin(a.end) < close)
-      supIssues.push(`${DAY_NAMES[i]} — ${d.sup} akşam sorumlusu ama vardiyası ${a.end}'de bitiyor (kapanış ${hhmm(close)}) — kapanışa kadar kalmalı`);
+      supIssues.push(`${DAY_NAMES[i]}: ${d.sup} akşam sorumlusu ama vardiyası ${a.end}'de bitiyor (kapanış ${hhmm(close)}), kapanışa kadar kalmalı`);
   });
   if(supIssues.length){
     html += `<div class="warn-head" style="margin-top:12px;">⚠ Akşam sorumlusu kapanışta değil</div>`
@@ -230,13 +232,13 @@ function renderValidation(){
   renderWeekWarnings();
   const sb = document.getElementById('suggestBox');
   if(sb) sb.innerHTML = '';  // gün değişince eski öneriyi temizle
-  renderCanliDurum();        // 1. panelin altındaki durum kutusu — HER değişiklikte tazelenir
+  renderCanliDurum();        // 1. panelin altındaki durum kutusu, HER değişiklikte tazelenir
   renderLedger();            // borç/alacak bakiyesini de tazele (async, arka planda)
   renderYillikIzin();        // yıllık izin sayacını da tazele (async, arka planda)
 }
 
 /* ---------------------------------------------------------------------
-   Faz 5 (ilk adım) — açık kalan bölüm için "kim geçebilir" önerisi
+   Faz 5 (ilk adım), açık kalan bölüm için "kim geçebilir" önerisi
 --------------------------------------------------------------------- */
 // hhmm -> js/utils.js dosyasına taşındı
 
@@ -265,16 +267,16 @@ function pickCandidate(day, dateStr, dObj, rule, minute){
 
   // 2) "çağrılan" kişi zaten dükkândaysa (çağırmaya gerek yok) onu kullan
   const onCallP = ROSTER.find(isOnCall);
-  if(onCallP && workingCapable.includes(onCallP)) return `${onCallP.name} zaten dükkânda — buraya geçebilir`;
+  if(onCallP && workingCapable.includes(onCallP)) return `${onCallP.name} zaten dükkânda, buraya geçebilir`;
 
-  // 3) fazlalık yok ama çalışan düzenli biri var — kaydırılabilir (uyarı: başka yerde boşluk doğabilir)
+  // 3) fazlalık yok ama çalışan düzenli biri var, kaydırılabilir (uyarı: başka yerde boşluk doğabilir)
   const anyRegular = prefer(regulars);
-  if(anyRegular) return `${anyRegular.name} geçebilir (şu an ${label(anyRegular)} — ama orada boşluk doğabilir)`;
+  if(anyRegular) return `${anyRegular.name} geçebilir (şu an ${label(anyRegular)}, ama orada boşluk doğabilir)`;
 
   // 4) son çare: ihtiyaç halinde çağrılan personeli çağır
   const oc = ROSTER.find(isOnCall);
   if(oc && !isWorking(day.assignments[oc.name])) return `son çare: ${oc.name} çağrılabilir`;
-  return 'uygun kimse yok — dışarıdan/ek personel gerekli';
+  return 'uygun kimse yok, dışarıdan/ek personel gerekli';
 }
 
 function suggestForDay(i){
@@ -307,7 +309,7 @@ function suggestForDay(i){
 function renderSuggestions(){
   const box = document.getElementById('suggestBox');
   const list = suggestForDay(selectedValidationDay);
-  if(list.length === 0){ box.innerHTML = `<div class="none">✓ Bu günde açık yok — önerilecek bir şey yok.</div>`; return; }
+  if(list.length === 0){ box.innerHTML = `<div class="none">✓ Bu günde açık yok, önerilecek bir şey yok.</div>`; return; }
   box.innerHTML = `<div class="sug-head">Öneriler (${DAY_NAMES[selectedValidationDay]}):</div>`
     + list.map(x => `<div class="sug-item"><b>${x.label}</b> ${x.window} açık → <span class="sug-fix">${x.sug}</span></div>`).join('');
 }
@@ -317,12 +319,12 @@ document.getElementById('btnSuggest').addEventListener('click', renderSuggestion
    CANLI HAFTA DURUMU
    Eskiden 1. panelin altındaki rapor SADECE "Haftayı otomatik oluştur"a
    basınca yazılıyordu. Kullanıcı sonrasında hücreleri elle değiştirse bile
-   rapor donup kalıyordu — ekranda hâlâ eski açıklar/uyarılar görünüyordu.
+   rapor donup kalıyordu, ekranda hâlâ eski açıklar/uyarılar görünüyordu.
    Artık bu bölüm HER DEĞİŞİKLİKTE yeniden hesaplanır: açıklar, izinsiz
    çalışanlar, kota sapmaları, yetkisiz atamalar, sorumlu sorunları.
 ===================================================================== */
 
-// Son oluşturmanın raporu (jeneratörün NE YAPTIĞI) — geçmiş bilgi olarak saklanır
+// Son oluşturmanın raporu (jeneratörün NE YAPTIĞI), geçmiş bilgi olarak saklanır
 let sonOlusturmaRaporu = null;
 let sonOlusturmaZamani = null;
 
@@ -333,12 +335,12 @@ function haftaSorunlariniHesapla(){
   const aktif = rules.filter(r => r.enabled);
 
   // Hiç vardiya girilmemiş günler: eksik / sorumlu kontrolü YAPILMAZ (kullanıcı henüz o güne gelmemiş
-  // ya da hafta tamamen boş). Gün dolmaya başlayınca — elle de olsa — kontrol kendiliğinden açılır.
+  // ya da hafta tamamen boş). Gün dolmaya başlayınca, elle de olsa, kontrol kendiliğinden açılır.
   const bosGunler = [];
   keys.forEach((k, i) => { if(!gunDoluMu(k)) bosGunler.push(i); });
   const bosHafta = bosGunler.length === 7;
 
-  // 1) KAPSAMA — kuralın geçerli olduğu saatlerde boş kalan aralıklar
+  // 1) KAPSAMA: kuralın geçerli olduğu saatlerde boş kalan aralıklar
   keys.forEach((k, i) => {
     if(bosGunler.includes(i)) return;
     const dObj = addDays(currentMonday, i);
@@ -356,14 +358,14 @@ function haftaSorunlariniHesapla(){
         if(bos && bas === null) bas = m;
         if(!bos && bas !== null){
           sorunlar.push({tur:'açık', gun:i, kural:rule.label, aralik:`${hhmm(bas)}–${hhmm(m)}`,
-            metin:`${DAY_NAMES[i]} — ${rule.label} ${hhmm(bas)}–${hhmm(m)} arası boş`});
+            metin:`${DAY_NAMES[i]}: ${rule.label} ${hhmm(bas)}–${hhmm(m)} arası boş`});
           bas = null;
         }
       }
     });
   });
 
-  // 2) İZİNSİZ ÇALIŞMA — 7 gün çalışan
+  // 2) İZİNSİZ ÇALIŞMA: 7 gün çalışan
   ROSTER.forEach(p => {
     if(isOnCall(p)) return;
     let cal = 0, izn = 0;
@@ -372,20 +374,20 @@ function haftaSorunlariniHesapla(){
       if(isWorking(a)) cal++; else if(isOffLeave(a)) izn++;
     });
     if(izn === 0 && cal >= 7)
-      sorunlar.push({tur:'izin', metin:`${p.name} 7 gün çalışıyor — hiç izin günü yok`});
+      sorunlar.push({tur:'izin', metin:`${p.name} 7 gün çalışıyor, hiç izin günü yok`});
   });
 
-  // 3) ÇAKIŞMA — bakamadığı bölüme atanmış
+  // 3) ÇAKIŞMA: bakamadığı bölüme atanmış
   keys.forEach((k, i) => {
     ROSTER.forEach(p => {
       const a = weekData.days[k].assignments[p.name];
       if(!isWorking(a) || !a.zone) return;
       if(!canCover(p, a.zone)){
         const z = ZONE_MAP[a.zone];
-        sorunlar.push({tur:'çakışma', metin:`${DAY_NAMES[i]} — ${p.name} ${z ? z.label : a.zone} bölümüne atanmış ama o bölüme bakamıyor`});
+        sorunlar.push({tur:'çakışma', metin:`${DAY_NAMES[i]}: ${p.name} ${z ? z.label : a.zone} bölümüne atanmış ama o bölüme bakamıyor`});
       }
       if(toMin(a.end) <= toMin(a.start))
-        sorunlar.push({tur:'çakışma', metin:`${DAY_NAMES[i]} — ${p.name} vardiyası hatalı (${a.start}–${a.end})`});
+        sorunlar.push({tur:'çakışma', metin:`${DAY_NAMES[i]}: ${p.name} vardiyası hatalı (${a.start}–${a.end})`});
     });
   });
 
@@ -396,15 +398,15 @@ function haftaSorunlariniHesapla(){
     if(bosGunler.includes(i)) return;                  // henüz doldurulmamış gün: sorumlu notu da yok
     if(!d.sup){
       if(addDays(currentMonday, i).getDay() !== 0)
-        notlar.push(`${DAY_NAMES[i]} — akşam sorumlusu atanmamış`);
+        notlar.push(`${DAY_NAMES[i]}: akşam sorumlusu atanmamış`);
       return;
     }
     if(!ROSTER.some(p => p.name === d.sup)) return;   // yönetici
     const a = d.assignments[d.sup];
     if(!isWorking(a))
-      sorunlar.push({tur:'sorumlu', metin:`${DAY_NAMES[i]} — ${d.sup} akşam sorumlusu ama o gün çalışmıyor`});
+      sorunlar.push({tur:'sorumlu', metin:`${DAY_NAMES[i]}: ${d.sup} akşam sorumlusu ama o gün çalışmıyor`});
     else if(toMin(a.end) < kapanis)
-      sorunlar.push({tur:'sorumlu', metin:`${DAY_NAMES[i]} — ${d.sup} akşam sorumlusu ama ${a.end}'de çıkıyor (kapanış ${hhmm(kapanis)})`});
+      sorunlar.push({tur:'sorumlu', metin:`${DAY_NAMES[i]}: ${d.sup} akşam sorumlusu ama ${a.end}'de çıkıyor (kapanış ${hhmm(kapanis)})`});
   });
 
   // 5) KOTA SAPMASI (bilgi)
@@ -415,7 +417,7 @@ function haftaSorunlariniHesapla(){
       if(!isWorking(a)) return;
       const sure = (toMin(a.end) - toMin(a.start)) / 60;
       const fark = sure - p.hours;
-      if(fark > 0.01) notlar.push(`${DAY_NAMES[i]} — ${p.name} ${sure} saat çalışıyor (kotası ${p.hours}, +${fark} fazla)`);
+      if(fark > 0.01) notlar.push(`${DAY_NAMES[i]}: ${p.name} ${sure} saat çalışıyor (kotası ${p.hours}, +${fark} fazla)`);
     });
   });
 
@@ -428,14 +430,14 @@ function renderCanliDurum(){
   const {sorunlar, notlar, sabit, bosGunler, bosHafta} = haftaSorunlariniHesapla();
 
   // "Boş kalan saatler" GÜNE göre tek satırda toplanır:
-  // "Pazartesi — Fotokopi 19:00–21:00 · Kasa 09:00–10:00"  (eskiden her aralık ayrı satırdı → 35 satır)
+  // "Pazartesi: Fotokopi 19:00–21:00 · Kasa 09:00–10:00"  (eskiden her aralık ayrı satırdı → 35 satır)
   const grup = {}, acikGunler = {};
   sorunlar.forEach(s => {
     if(s.tur === 'açık'){ (acikGunler[s.gun] ||= []).push(`${s.kural} ${s.aralik}`); return; }
     (grup[s.tur] ||= []).push(s.metin);
   });
   const acikSatirlar = Object.keys(acikGunler).map(Number).sort((a, b) => a - b)
-    .map(g => `<b>${DAY_NAMES[g]}</b> — ${acikGunler[g].join(' · ')}`);
+    .map(g => `<b>${DAY_NAMES[g]}</b>: ${acikGunler[g].join(' · ')}`);
   if(acikSatirlar.length) grup['açık'] = acikSatirlar;
   const acikSayisi = sorunlar.filter(s => s.tur === 'açık').length;
 
@@ -452,7 +454,7 @@ function renderCanliDurum(){
   if(notlar.length) rozet.push(`<span class="sumchip">${notlar.length} not</span>`);
 
   let html = `<div class="g-head">Bu haftanın durumu `
-    + `<span style="font-weight:400; font-size:11px; color:var(--ink-soft)">— canlı, her değişiklikte güncellenir</span></div>`
+    + `<span style="font-weight:400; font-size:11px; color:var(--ink-soft)">(canlı, her değişiklikte güncellenir)</span></div>`
     + `<div class="sumrow">${rozet.join('')}</div>`;
 
   const basliklar = {'açık':'Boş kalan saatler', 'izin':'İzin sorunu',
@@ -465,7 +467,7 @@ function renderCanliDurum(){
 
   if(bosHafta){
     html += `<div class="bos-hafta">Bu hafta henüz boş.<br>`
-         + `Başlamak için <b>✨ Haftayı otomatik oluştur</b>'a bas — ya da hücrelere tıklayıp kendin doldur. `
+         + `Başlamak için <b>✨ Haftayı otomatik oluştur</b>'a bas, ya da hücrelere tıklayıp kendin doldur. `
          + `Vardiya girdikçe eksikler (kimsenin olmadığı saatler, çakışmalar…) burada görünür.</div>`;
   } else {
     if(!sorunlar.length) html += `<div class="g-ok">✓ Bu haftada çözülmemiş sorun yok.</div>`;
@@ -487,7 +489,7 @@ function renderCanliDurum(){
          + notlar.map(t => `<div class="g-note">· ${t}</div>`).join('') + `</details>`;
   }
 
-  // Jeneratörün en son ne yaptığı — GEÇMİŞ bilgi, zamanı yazılır ki karışmasın
+  // Jeneratörün en son ne yaptığı, GEÇMİŞ bilgi, zamanı yazılır ki karışmasın
   if(sonOlusturmaRaporu){
     const r = sonOlusturmaRaporu;
     const zaman = sonOlusturmaZamani ? sonOlusturmaZamani.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'}) : '';

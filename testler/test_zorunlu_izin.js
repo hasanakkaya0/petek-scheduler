@@ -22,7 +22,7 @@
   currentMonday = ILK; await loadWeek(); ensureWeekPeople();
 
   const adaylar = ROSTER.filter(p => !isOnCall(p) && isFullTime(p));
-  // Ayni bolumden iki kisi (Cuma zorunlu) — asil zor durum: normalde ayni gun izin almazlar
+  // Ayni bolumden iki kisi (Cuma zorunlu): asil zor durum: normalde ayni gun izin almazlar
   let A=null, B=null;
   for(const p of adaylar){ const q = adaylar.find(x => x!==p && x.primary[0]===p.primary[0]); if(q){ A=p; B=q; break; } }
   const kalan = adaylar.filter(p => p!==A && p!==B);

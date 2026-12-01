@@ -30,7 +30,7 @@ h1{
 }
 h1 small{display:block; font-family:system-ui,sans-serif; font-size:12px; font-weight:600;
   letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); margin-top:2px;}
-.savebadge{font-size:12px; color:var(--ink-soft); font-family: ui-monospace, monospace;}
+.savebadge{font-size:12px; color:var(--ink-soft); font-family:inherit; font-variant-numeric:tabular-nums;}
 .savebadge.ok{color:var(--teal);}
 .savebadge.warn{color:var(--amber);}
 
@@ -40,8 +40,8 @@ h1 small{display:block; font-family:system-ui,sans-serif; font-size:12px; font-w
   border-radius:999px; width:32px; height:32px; cursor:pointer; font-size:16px;
 }
 .weeknav button.nav:hover{background:var(--ink); color:var(--paper);}
-.weeknav .range{font-family: ui-monospace, monospace; font-size:14px; font-weight:600; min-width:150px;}
-/* Hafta kilidi rozeti — kilitli haftada gezinme çubuğunda görünür */
+.weeknav .range{font-family:inherit; font-variant-numeric:tabular-nums; font-size:14px; font-weight:600; min-width:150px;}
+/* Hafta kilidi rozeti, kilitli haftada gezinme çubuğunda görünür */
 .weeklock{
   display:inline-flex; align-items:center; gap:5px;
   background:var(--amber); color:#241d0a; font-weight:700; font-size:12px;
@@ -49,7 +49,7 @@ h1 small{display:block; font-family:system-ui,sans-serif; font-size:12px; font-w
   box-shadow:var(--shadow); cursor:default;
 }
 .weeklock[hidden]{display:none;}
-/* Sabit (📌) hücre sayacı — sadece gösterge, tıklanmaz */
+/* Sabit (📌) hücre sayacı, sadece gösterge, tıklanmaz */
 .pinbadge{
   display:inline-flex; align-items:center; gap:5px;
   background:#EDE7D8; color:var(--ink-soft); border:1px solid var(--paper-line);
@@ -78,7 +78,7 @@ h1 small{display:block; font-family:system-ui,sans-serif; font-size:12px; font-w
 .panel{background:var(--card); border-radius:10px; box-shadow:var(--shadow); padding:18px 18px 20px; margin-bottom:22px;}
 .panel h2{font-family:Georgia,serif; font-size:17px; margin:0 0 12px; display:flex; align-items:center; gap:8px;}
 .panel h2 .n{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px;
-  background:var(--burgundy); color:#fff; border-radius:50%; font-size:11px; font-family:ui-monospace,monospace;}
+  background:var(--burgundy); color:#fff; border-radius:50%; font-size:11px; font-family:inherit; font-variant-numeric:tabular-nums;}
 
 table.grid{border-collapse:collapse; font-size:13px;}
 table.grid th, table.grid td{border-bottom:1px solid var(--paper-line); padding:6px 6px; text-align:left; vertical-align:top;}
@@ -90,30 +90,30 @@ table.grid thead th{
 table.grid thead th.corner{min-width:96px; border-bottom:2px solid var(--ink);}
 table.grid thead th .emphead{display:flex; flex-direction:column; align-items:center; gap:2px;}
 table.grid thead th .empname{font-weight:700;}
-table.grid thead th .type{font-weight:400; font-size:10px; color:var(--ink-soft); font-family:ui-monospace,monospace; text-transform:uppercase; letter-spacing:.05em;}
+table.grid thead th .type{font-weight:400; font-size:10px; color:var(--ink-soft); font-family:inherit; font-variant-numeric:tabular-nums; text-transform:uppercase; letter-spacing:.05em;}
 /* Satır başı = günler */
 td.daycol{white-space:nowrap; font-weight:700; padding-right:12px; font-family:Georgia,serif; font-size:14px; border-right:2px solid var(--ink);}
-td.daycol .daynum{display:block; font-family:ui-monospace,monospace; font-weight:400; font-size:11px; color:var(--ink-soft);}
+td.daycol .daynum{display:block; font-family:inherit; font-variant-numeric:tabular-nums; font-weight:400; font-size:11px; color:var(--ink-soft);}
 td.daycol .dayhours-gear{border:none; background:none; cursor:pointer; font-size:12px; opacity:.35; padding:0 2px; margin-left:4px; vertical-align:middle;}
 td.daycol .dayhours-gear:hover{opacity:1;}
-td.daycol .customhrs{display:block; font-family:ui-monospace,monospace; font-weight:700; font-size:10px; color:var(--burgundy); margin-top:1px;}
+td.daycol .customhrs{display:block; font-family:inherit; font-variant-numeric:tabular-nums; font-weight:700; font-size:10px; color:var(--burgundy); margin-top:1px;}
 td.cell{cursor:pointer; border-left:1px solid var(--paper-line); text-align:center;}
 
-/* Satır ayrımı — haftalık çizelgede günleri gözle ayırmak için çok hafif zemin.
+/* Satır ayrımı, haftalık çizelgede günleri gözle ayırmak için çok hafif zemin.
    DÜZ ALTERNASYON, istisna yok: bir dönem Pazar'a ayrı (daha koyu) ton verilmişti,
    Cumartesi de zaten renkli sıraya denk geldiği için alt alta iki renkli satır
    oluşuyor ve tablo aşağı doğru koyulaşıyormuş gibi duruyordu. 7 satır tek sayı
-   olduğundan düz alternasyon başta ve sonda düz satırla biter — dengeli görünür. */
+   olduğundan düz alternasyon başta ve sonda düz satırla biter, dengeli görünür. */
 #gridTable tbody tr:nth-child(even) > td{ background:#F5F1E6; }
 /* Fare üzerindeyken hücre her iki durumda da belirgin kalsın */
 td.cell:hover{background:#EDE7D8 !important;}
 th.supcol, td.supcell{border-left:2px solid var(--ink); min-width:150px;}
 td.supcell select{
-  width:100%; font-family: ui-monospace, monospace; font-size:12px; padding:4px; border-radius:4px;
+  width:100%; font-family:inherit; font-variant-numeric:tabular-nums; font-size:12px; padding:4px; border-radius:4px;
   border:1px solid var(--paper-line); background:#fff;
 }
 td.supcell select.manual{border-color:var(--burgundy); border-width:2px;}
-.supmanual{font-size:9.5px; color:var(--burgundy); margin-top:3px; font-family:ui-monospace,monospace;}
+.supmanual{font-size:9.5px; color:var(--burgundy); margin-top:3px; font-family:inherit; font-variant-numeric:tabular-nums;}
 .supmanual .sup-free{border:none; background:none; color:var(--ink-soft); cursor:pointer; font-size:9.5px; text-decoration:underline; padding:0 0 0 3px;}
 .chip{
   display:inline-block; padding:2px 6px; border-radius:3px; font-size:11px; color:#fff; font-weight:600;
@@ -133,7 +133,7 @@ td.supcell select.manual{border-color:var(--burgundy); border-width:2px;}
 table.grid tfoot td{border-top:2px solid var(--ink); padding-top:8px;}
 td.sumcell{text-align:center; font-size:12px;}
 td.sumcell.over b{color:var(--red);}
-td.sumcell .sumsub{display:block; font-size:9.5px; color:var(--ink-soft); font-family:ui-monospace,monospace;}
+td.sumcell .sumsub{display:block; font-size:9.5px; color:var(--ink-soft); font-family:inherit; font-variant-numeric:tabular-nums;}
 td.sumlabel{font-size:12px;}
 .pinmark{font-size:9px; margin-left:2px;}
 .empty-cell{color:var(--ink-soft); font-size:11px; font-style:italic;}
@@ -143,7 +143,7 @@ td.sumlabel{font-size:12px;}
 .overlay.show{display:flex;}
 .modal{background:#fff; border-radius:12px; width:min(440px, 92vw); padding:22px; box-shadow:0 12px 40px rgba(0,0,0,.25); max-height:92vh; overflow:auto;}
 .modal h3{margin:0 0 4px; font-family:Georgia,serif; font-size:18px;}
-.modal .sub{font-size:12px; color:var(--ink-soft); margin-bottom:16px; font-family:ui-monospace,monospace;}
+.modal .sub{font-size:12px; color:var(--ink-soft); margin-bottom:16px; font-family:inherit; font-variant-numeric:tabular-nums;}
 .field{margin-bottom:12px;}
 .field label{display:block; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:4px;}
 .field select, .field input{
@@ -160,14 +160,14 @@ button.ghost:hover{background:#F3EEE2;}
 .daytabs{display:flex; gap:4px; flex-wrap:wrap; margin-bottom:14px;}
 .daytabs button{
   border:1px solid var(--paper-line); background:#fff; padding:6px 12px; border-radius:999px;
-  font-size:12px; cursor:pointer; font-family:ui-monospace,monospace;
+  font-size:12px; cursor:pointer; font-family:inherit; font-variant-numeric:tabular-nums;
 }
 .daytabs button.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
 .rule-list{display:flex; flex-direction:column; gap:6px; margin-bottom:16px;}
 .rule{display:flex; align-items:center; gap:10px; font-size:12.5px;}
 .rule input{accent-color:var(--burgundy);}
 .rule .lbl{flex:1;}
-.rule .minmax{font-family:ui-monospace,monospace; color:var(--ink-soft); font-size:11px;}
+.rule .minmax{font-family:inherit; font-variant-numeric:tabular-nums; color:var(--ink-soft); font-size:11px;}
 
 .timeline{display:flex; flex-direction:column; gap:6px;}
 .trow{display:flex; align-items:center; gap:10px;}
@@ -180,7 +180,7 @@ button.ghost:hover{background:#F3EEE2;}
 .tseg:hover::after{
   content:attr(data-tip); position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
   background:var(--ink); color:#fff; padding:4px 7px; border-radius:5px; font-size:10.5px;
-  white-space:nowrap; font-family:ui-monospace,monospace; z-index:10;
+  white-space:nowrap; font-family:inherit; font-variant-numeric:tabular-nums; z-index:10;
 }
 .viol-list{margin-top:14px; font-size:12.5px;}
 .viol-list .none{color:var(--teal); font-weight:600;}
@@ -221,12 +221,12 @@ button.ghost:hover{background:#F3EEE2;}
 .zonegrid label{display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink); margin:0; cursor:pointer;}
 .zonegrid input{width:auto; accent-color:var(--burgundy);}
 table.grid td.pcell{font-size:12px; vertical-align:middle;}
-.ptag{display:inline-block; font-size:10px; padding:1px 5px; border-radius:3px; background:#EDE7D8; color:var(--ink-soft); margin:1px 2px 1px 0; font-family:ui-monospace,monospace;}
+.ptag{display:inline-block; font-size:10px; padding:1px 5px; border-radius:3px; background:#EDE7D8; color:var(--ink-soft); margin:1px 2px 1px 0; font-family:inherit; font-variant-numeric:tabular-nums;}
 .ptag.sup{background:var(--burgundy); color:#fff;}
 .ptag.oncall{background:var(--amber); color:#241d0a;}
 
 /* Borç / Alacak sayacı */
-.baltag{font-family:ui-monospace,monospace; font-weight:700; padding:2px 9px; border-radius:4px; font-size:12.5px; display:inline-block;}
+.baltag{font-family:inherit; font-variant-numeric:tabular-nums; font-weight:700; padding:2px 9px; border-radius:4px; font-size:12.5px; display:inline-block;}
 .baltag.pos{background:#E1EDE8; color:var(--teal);}
 .baltag.neg{background:#F5E2DC; color:var(--red);}
 .baltag.zero{background:#EDE7D8; color:var(--ink-soft);}
@@ -235,9 +235,9 @@ table.grid td.pcell{font-size:12px; vertical-align:middle;}
 .baltxt.zero{color:var(--ink-soft);}
 .sumsub.balbadge{display:block; margin-top:1px;}
 .ledger-hist-row{display:flex; align-items:center; gap:10px; padding:6px 2px; border-bottom:1px dashed var(--paper-line); font-size:12.5px; flex-wrap:wrap;}
-.ledger-hist-row .lh-date{font-family:ui-monospace,monospace; color:var(--ink-soft); min-width:82px;}
+.ledger-hist-row .lh-date{font-family:inherit; font-variant-numeric:tabular-nums; color:var(--ink-soft); min-width:82px;}
 .ledger-hist-row .lh-name{font-weight:600; min-width:120px;}
-.ledger-hist-row .lh-hours{font-family:ui-monospace,monospace; font-weight:700; min-width:56px;}
+.ledger-hist-row .lh-hours{font-family:inherit; font-variant-numeric:tabular-nums; font-weight:700; min-width:56px;}
 .ledger-hist-row .lh-note{color:var(--ink-soft); flex:1; min-width:120px;}
 .pedit{border:1px solid var(--paper-line); background:#fff; border-radius:6px; padding:3px 10px; font-size:11.5px; cursor:pointer;}
 .ordcell{white-space:nowrap; text-align:center;}
@@ -314,7 +314,7 @@ footer.note{font-size:11.5px; color:var(--ink-soft); text-align:center; margin-t
 }
 
 /* iPhone/iPad'de bir alana dokununca sayfanın kendiliğinden yakınlaşmasını
-   engeller — yazı boyutu 16 pikselin altındaysa Safari otomatik zoom yapar. */
+   engeller, yazı boyutu 16 pikselin altındaysa Safari otomatik zoom yapar. */
 @media (max-width: 900px){
   .field select, .field input,
   .blk-row input, .blk-row select,
@@ -359,7 +359,7 @@ td.cell.suruk-hedef{
 }
 
 /* Yıllık izin sayacı */
-.izintag{font-family:ui-monospace,monospace; font-weight:700; padding:2px 9px;
+.izintag{font-family:inherit; font-variant-numeric:tabular-nums; font-weight:700; padding:2px 9px;
   border-radius:4px; font-size:12.5px; display:inline-block;}
 .izintag.var{background:#F5EEDC; color:var(--amber);}
 .izintag.yok{background:#EDE7D8; color:var(--ink-soft);}
@@ -466,7 +466,7 @@ button.pyeniden{border-color:var(--teal); color:var(--teal);}
    GERİ ALINAN: 2) silik 📌 (elle değişen hücreler görünmez oluyordu)  5) sade akşam sorumlusu (ayrışmıyordu)
    Yedek: surumler/*_ekran_oncesi_2026-10-26.*
    ===================================================================== */
-/* 1) Saat: büyük ve koyu — görsel (PNG) çıktısıyla aynı görünüm */
+/* 1) Saat: büyük ve koyu, görsel (PNG) çıktısıyla aynı görünüm */
 .timelabel{font-size:13px; font-weight:700; color:var(--ink); margin-top:3px; letter-spacing:-.2px;}
 
 /* 3) BUGÜN: bu hafta içindeyse bugünün satırı renkli + "bugün" etiketi */
@@ -480,10 +480,10 @@ button.pyeniden{border-color:var(--teal); color:var(--teal);}
 .blockchip .bc-saat, .blockchip .bc-ad{display:block; overflow:hidden; text-overflow:ellipsis;}
 
 /* =====================================================================
-   HÜCRE DÜZENİ (26 Ekim 2026) — ONAYLANDI ve yayınlandı
+   HÜCRE DÜZENİ (26 Ekim 2026), ONAYLANDI ve yayınlandı
    Sorun: `table.grid td{text-align:left}` hücrenin `text-align:center` kuralını eziyordu (hiç çalışmamış);
    bölüm kutusu yazıya göre genişliyor, saat sola yaslı, sağ taraf boş kalıyordu.
-   Yeni: her hücrede AYNI iskelet — sabit yükseklikli "bölüm şeridi" yuvası (içinde tek/iki satır ortalı şerit),
+   Yeni: her hücrede AYNI iskelet, sabit yükseklikli "bölüm şeridi" yuvası (içinde tek/iki satır ortalı şerit),
    saat altında ortalı, görev değişimi kutusu tam genişlik. (Görsel/PNG çıktısındaki düzenle aynı.)
    Geri alma: bu bloğu sil + render.js yerine surumler/render_hucre_duzeni_oncesi_2026-10-26.js
    ===================================================================== */
@@ -505,3 +505,12 @@ button.pyeniden{border-color:var(--teal); color:var(--teal);}
 .yn-adim li{margin-bottom:8px;}
 .yn-kutu{background:#F4EFE3; border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.6;}
 .yn-soluk{color:var(--ink-soft);}
+
+/* Hafta sonu satırları: çok açık bir ton, bugün vurgusundan daha sakin */
+#gridTable tbody tr.haftasonu > td{background:#FAF6EE;}
+#gridTable tbody tr.haftasonu > td.daycol, #gridTable tbody tr.haftasonu > td.supcell{background:#F3EDE1;}
+/* Durum kutusunda katlanan rutin not (Kota üstü mesai) */
+.info-katla > summary{cursor:pointer; list-style:revert;}
+.info-katla > summary::after{content:' (göster)'; font-weight:400; font-size:11px; color:var(--ink-soft);}
+.info-katla[open] > summary::after{content:' (gizle)';}
+.yn-baslik{font-weight:700; font-size:13.5px; margin:14px 0 4px;}

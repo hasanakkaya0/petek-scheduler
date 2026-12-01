@@ -1,5 +1,5 @@
 /* =====================================================================
-   ÖRNEK VERİ — yalnızca DENEME MODUNDA (adresin sonuna ?deneme)
+   ÖRNEK VERİ: yalnızca DENEME MODUNDA (adresin sonuna ?deneme)
    Programı ilk kez gören biri (portföy ziyaretçisi, yeni kullanıcı) boş bir
    ekranla karşılaşmasın diye UYDURMA bir kadro yükler ve bir hafta kurar.
    Buradaki isimlerin hiçbiri gerçek bir kişiye ait değildir.

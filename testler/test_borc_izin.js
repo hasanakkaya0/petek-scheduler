@@ -1,6 +1,6 @@
 /* ============================================================
    BORC IZNI TESTI
-   "Borç izni" (BORC) — elle girilir, jeneratör dokunmaz; o günün
+   "Borç izni" (BORC): elle girilir, jeneratör dokunmaz; o günün
    kotası kişinin borç/alacak bakiyesinden düşülür (bakiye eksilir),
    haftalık izin yerine geçer (fazladan bir izin günü daha açılmaz).
    Bkz. js/utils.js (isOffLeave/isManualLeave), js/generator.js (debt),
@@ -44,7 +44,7 @@
   K('borç günü ledger\'a ' + beklenen + ' saat olarak yazıldı (ölçülen ' + diffs[kisi.name] + ')',
     Math.abs(diffs[kisi.name] - beklenen) < 0.01);
 
-  // Kaynak kodu kontrolü — arayüzden seçilebiliyor mu + "Haftayı sıfırla" koruyor mu
+  // Kaynak kodu kontrolü, arayüzden seçilebiliyor mu + "Haftayı sıfırla" koruyor mu
   const fs = require('fs'), path = require('path');
   const APP = process.env.APPDIR;
   const idx = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');

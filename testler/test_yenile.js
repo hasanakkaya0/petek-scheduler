@@ -38,7 +38,7 @@
   const idx = fs.readFileSync(path.join(process.env.APPDIR, 'index.html'), 'utf8');
   K('index.html: Yenile dugmesi var', /id="btnYenile"[^>]*>↻ Yenile</.test(idx));
   const verKutusu = idx.match(/<div class="ver" id="verBadge">[\s\S]*?<\/div>/);
-  K('dugme hesap yazisinin (verBadge) DISINDA — bulut yazisi dugmeyi silmez', verKutusu && !/btnYenile/.test(verKutusu[0]));
+  K('dugme hesap yazisinin (verBadge) DISINDA, bulut yazisi dugmeyi silmez', verKutusu && !/btnYenile/.test(verKutusu[0]));
   K('dugme hesap yazisindan ONCE (solunda)', idx.indexOf('id="btnYenile"') < idx.indexOf('id="verBadge"'));
   K('tiklayinca yenileAdresi kullaniliyor', /btnYenile'\)\.addEventListener\('click'[^\n]*yenileAdresi\(location\.href, Date\.now\(\)\)/.test(idx));
 

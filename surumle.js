@@ -1,5 +1,5 @@
 /* =====================================================================
-   SURUM DAMGASI — tarayici onbellegi sorununu cozer
+   SURUM DAMGASI: tarayici onbellegi sorununu cozer
    GitHub Pages dosyalari 10 dakika onbellekte tutar; guncelleme sonrasi kullanici
    yeni index.html + eski css/js gorebilir (bozuk gorunum). Bu betik app/index.html
    icindeki yerel css/js adreslerine ?v=ZAMAN ekler/gunceller; her yayindan once

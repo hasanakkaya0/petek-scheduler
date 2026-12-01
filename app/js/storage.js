@@ -1,5 +1,5 @@
 /* =====================================================================
-   KALICI DEPOLAMA — verilerin nereye kaydedildiği
+   KALICI DEPOLAMA: verilerin nereye kaydedildiği
    Program iki ortamda çalışabiliyor:
      - Claude sohbetinde  -> window.storage (buluta)
      - Bilgisayarda dosya -> localStorage (bu cihaza)
@@ -27,12 +27,12 @@ let hasLocal = false;
 try { const k='__petek_test__'; localStorage.setItem(k,'1'); localStorage.removeItem(k); hasLocal = true; } catch(e){ hasLocal = false; }
 const canPersist = hasCloud || hasLocal;
 
-// Deneme modundaysa ekranın üstüne kalın bir şerit koy — kullanıcı yanlışlıkla
+// Deneme modundaysa ekranın üstüne kalın bir şerit koy, kullanıcı yanlışlıkla
 // gerçek veri girip kaybetmesin diye her an görünür olmalı.
 if(DENEME_MODU){
   document.addEventListener('DOMContentLoaded', () => {
     const s = document.createElement('div');
-    s.textContent = '🧪 DENEME MODU — buraya girdiğin veriler ayrı tutulur, gerçek çizelgene karışmaz. Normale dönmek için adresten "?deneme" kısmını sil.';
+    s.textContent = '🧪 DENEME MODU: buraya girdiğin veriler ayrı tutulur, gerçek çizelgene karışmaz. Normale dönmek için adresten "?deneme" kısmını sil.';
     s.style.cssText = 'position:sticky; top:0; z-index:100; background:#B98327; color:#241d0a;'
       + 'font-weight:700; font-size:13px; text-align:center; padding:8px 12px; line-height:1.4;';
     // Boş ekranla karşılaşmasınlar: uydurma örnek personeli yükleyip bir hafta kuran düğme (js/ornek-veri.js)
@@ -83,18 +83,18 @@ const store = {
    state: true = kaydedildi, false = kaydediliyor (henüz sonuç yok),
           'fail' = yazma denendi ama başarısız oldu (önceden bu durum da
           sessizce "kaydediliyor…" gösterip kullanıcıyı asla
-          bilgilendirmiyordu — artık ayrı ve belirgin).
+          bilgilendirmiyordu, artık ayrı ve belirgin).
 --------------------------------------------------------------------- */
 function markSaved(state){
   const el = document.getElementById('saveBadge');
   if(!canPersist){ el.textContent = 'kayıt yok (oturumluk)'; el.className='savebadge warn'; return; }
-  if(state === 'fail'){ el.textContent = '⚠ kaydedilemedi — bağlantıyı/depolamayı kontrol edin'; el.className='savebadge warn'; return; }
+  if(state === 'fail'){ el.textContent = '⚠ kaydedilemedi, bağlantıyı/depolamayı kontrol edin'; el.className='savebadge warn'; return; }
   if(bulutAktif()){
     // Bulut: yazma hemen belleğe ve Firestore'un yerel kuyruğuna gider. İnternet yoksa
-    // kuyrukta bekler, bağlantı gelince gönderilir — kullanıcıya bunu açıkça söyle.
+    // kuyrukta bekler, bağlantı gelince gönderilir, kullanıcıya bunu açıkça söyle.
     if(!state){ el.textContent = 'kaydediliyor…'; el.className = 'savebadge'; return; }
     const cevrimdisi = !Bulut.cevrimici();
-    el.textContent = cevrimdisi ? '⚠ çevrimdışı — bağlanınca buluta gönderilecek' : 'kaydedildi (bulut)';
+    el.textContent = cevrimdisi ? '⚠ çevrimdışı, bağlanınca buluta gönderilecek' : 'kaydedildi (bulut)';
     el.className = 'savebadge' + (cevrimdisi ? ' warn' : ' ok');
     return;
   }

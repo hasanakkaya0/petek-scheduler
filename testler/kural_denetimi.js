@@ -1,6 +1,6 @@
 
 /* ============================================================
-   KURAL DENETIMI — uretilen cizelgeyi tum kurallara karsi tarar
+   KURAL DENETIMI: uretilen cizelgeyi tum kurallara karsi tarar
    ============================================================ */
 (async () => {
   await new Promise(r => setTimeout(r, 80));
@@ -67,19 +67,19 @@
         });
       }
       Object.entries(ihlal).forEach(([lbl, list]) => {
-        bulgular.push(['KAPSAMA', `${DAY_NAMES[i]} — ${lbl}: ${list.length} yarim saat acik (${list[0]}...)`]);
+        bulgular.push(['KAPSAMA', `${DAY_NAMES[i]}: ${lbl}: ${list.length} yarim saat acik (${list[0]}...)`]);
       });
     });
 
     // --- 6) Aksam sorumlusu kapanisa kadar kalmali ---
     keys.forEach((k, i) => {
       const d = weekData.days[k];
-      if(!d.sup) { bulgular.push(['SORUMLU_YOK', `${DAY_NAMES[i]} — aksam sorumlusu atanmamis`]); return; }
+      if(!d.sup) { bulgular.push(['SORUMLU_YOK', `${DAY_NAMES[i]}: aksam sorumlusu atanmamis`]); return; }
       if(!ROSTER.some(p => p.name === d.sup)) return;   // yonetici, cizelgede satiri yok
       const a = d.assignments[d.sup];
       const kapanis = toMin(operatingHours(addDays(currentMonday, i)).close);
-      if(!isWorking(a)) bulgular.push(['SORUMLU_CALISMIYOR', `${DAY_NAMES[i]} — ${d.sup} sorumlu ama o gun calismiyor`]);
-      else if(toMin(a.end) < kapanis) bulgular.push(['SORUMLU_ERKEN', `${DAY_NAMES[i]} — ${d.sup} ${a.end}'de cikiyor (kapanis ${hhmm(kapanis)})`]);
+      if(!isWorking(a)) bulgular.push(['SORUMLU_CALISMIYOR', `${DAY_NAMES[i]}: ${d.sup} sorumlu ama o gun calismiyor`]);
+      else if(toMin(a.end) < kapanis) bulgular.push(['SORUMLU_ERKEN', `${DAY_NAMES[i]}: ${d.sup} ${a.end}'de cikiyor (kapanis ${hhmm(kapanis)})`]);
     });
 
     // --- 7) Kapanis sayisi ust siniri ---

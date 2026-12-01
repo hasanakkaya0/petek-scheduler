@@ -48,7 +48,7 @@
   K('kafe blogu (kritik) hic bos kalmiyor', !rapor.gaps.some(g => /Kafe/.test(g.label)));
   K('kasa hic bos kalmiyor', !rapor.gaps.some(g => /^Kasa/.test(g.label)));
 
-  // Gizlilik: ornek isimler uydurma olmali — yasak liste burada TUTULMAZ (bu dosya
+  // Gizlilik: ornek isimler uydurma olmali, yasak liste burada TUTULMAZ (bu dosya
   // herkese acik depoya gider). Bunun yerine yalnizca yapisal kontrol: kisa tek kelimelik adlar.
   K('ornek adlar tek kelimelik (soyadsiz, uydurma)', ORNEK_PERSONEL.every(p => /^[A-Za-zÇĞİÖŞÜçğıöşü]+$/.test(p.name)));
 

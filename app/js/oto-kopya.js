@@ -1,5 +1,5 @@
 /* =====================================================================
-   OTOMATİK KOPYALAR — günde bir kez, son 14 gün
+   OTOMATİK KOPYALAR: günde bir kez, son 14 gün
    Bulut paylaşım içindir, geçmiş tutmaz: bir yanlış "Haftayı sıfırla" ya da
    "Tamamen sil" bütün bilgisayarlardan anında silinir. Bu yüzden program, her
    gün ilk açıldığında tüm veriyi (ayarlar + bütün haftalar, "Yedek al (JSON)"
@@ -106,7 +106,7 @@ const OtoKopya = (function(){
     const gun = id.slice(0, 10);
     let m = gun;
     try{ m = new Date(gun + 'T00:00').toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric', weekday: 'long'}); }catch(e){ /* ham tarih */ }
-    return etiket === 'geri-donus-oncesi' ? m + ' — geri dönüş öncesi (' + id.slice(-4).replace(/(..)(..)/, '$1:$2') + ')' : m;
+    return etiket === 'geri-donus-oncesi' ? m + ', geri dönüş öncesi (' + id.slice(-4).replace(/(..)(..)/, '$1:$2') + ')' : m;
   }
 
   api.arayuzuAc = async function(){
@@ -124,7 +124,7 @@ const OtoKopya = (function(){
       satir.className = 'kopya-satir';
       const bilgi = document.createElement('div');
       bilgi.className = 'kopya-bilgi';
-      bilgi.textContent = gunMetni(k.id, k.etiket) + ' — ' + k.hafta + ' hafta, ' + Math.round((k.boyut || 0) / 1024) + ' KB';
+      bilgi.textContent = gunMetni(k.id, k.etiket) + ', ' + k.hafta + ' hafta, ' + Math.round((k.boyut || 0) / 1024) + ' KB';
       const indir = document.createElement('button');
       indir.className = 'tool'; indir.textContent = 'İndir';
       indir.onclick = async () => {

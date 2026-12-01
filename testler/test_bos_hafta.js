@@ -42,14 +42,14 @@
   K('eksikler yalniz doldurulan gunden gelir (bos gunler listelenmez)', acik.every(s => s.gun === 0));
   renderCanliDurum();
   const kismiHtml = ogeler.genReport.innerHTML;
-  K('canli durum: Pazartesi satirinda eksikler tek satirda', /<b>Pazartesi<\/b> — /.test(kismiHtml) && (kismiHtml.match(/class="g-gap"/g) || []).length === 1 + d.sorunlar.filter(s => s.tur !== 'açık').length);
+  K('canli durum: Pazartesi satirinda eksikler tek satirda', /<b>Pazartesi<\/b>: /.test(kismiHtml) && (kismiHtml.match(/class="g-gap"/g) || []).length === 1 + d.sorunlar.filter(s => s.tur !== 'açık').length);
   K('"6 gun henuz bos" ve gun adlari yaziyor', /6 gün henüz boş/.test(kismiHtml) && /Henüz doldurulmamış günler: Salı, Çarşamba/.test(kismiHtml));
   K('"Boş kalan saatler" basligindaki sayi aralik sayisi', new RegExp('Boş kalan saatler \\(' + acik.length + '\\)').test(kismiHtml));
   renderTimeline();
   const ihlal = (ogeler.violList.innerHTML.match(/viol-item/g) || []).length;
   K('2. panel: dolu gunde eksikler gosterilir', ihlal > 0);
   K('2. panel: ardisik yarim saatler birlesti (satir sayisi makul: ' + ihlal + ')', ihlal <= rules.filter(r => r.enabled).length * 2);
-  K('2. panel: satirlar "SS:DD–SS:DD" araligi gosterir', /\d\d:\d\d–\d\d:\d\d — /.test(ogeler.violList.innerHTML));
+  K('2. panel: satirlar "SS:DD–SS:DD" araligi gosterir', /\d\d:\d\d–\d\d:\d\d \S/.test(ogeler.violList.innerHTML));
   selectedValidationDay = 1;
   renderTimeline();
   K('2. panel: hala bos olan Sali icin kirmizi liste yok', /henüz doldurulmamış/.test(ogeler.violList.innerHTML) && !/viol-item/.test(ogeler.violList.innerHTML));

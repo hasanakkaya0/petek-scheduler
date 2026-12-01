@@ -7,7 +7,7 @@
   await git(2026,7,6);   const h1 = ROSTER.length;
   await git(2026,7,20);  const h2 = ROSTER.length;
   await git(2026,8,17);  const h3 = ROSTER.length;
-  console.log('Kadro sayilari — 6 Tem: '+h1+'  20 Tem: '+h2+'  17 Agu: '+h3);
+  console.log('Kadro sayilari: 6 Tem: '+h1+'  20 Tem: '+h2+'  17 Agu: '+h3);
   K('eski haftalarda kadro KAYBOLMADI', h1 > 0 && h2 > 0);
 
   // Yeni kisi ekleme senaryosu (kullanicinin gercek akisi)

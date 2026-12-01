@@ -56,7 +56,7 @@
     console.log('TASAN YAZILAR (' + tasan.length + '):');
     [...new Set(tasan)].slice(0,12).forEach(x=>console.log('   ! ' + x));
   } else {
-    console.log('>>> TASMA YOK — butun yazilar sutunlarina siginiyor');
+    console.log('>>> TASMA YOK: butun yazilar sutunlarina siginiyor');
   }
   console.log('');
   console.log('Gun sutunundaki yazilar:');

@@ -17,7 +17,7 @@ Hepsi sırayla çalışır ve sonuç ekrana yazılır.
 
 ## Testler ne kontrol ediyor?
 
-### `kural_denetimi.js` — ana denetim
+### `kural_denetimi.js`, ana denetim
 Gerçek verinle 7 hafta üretir ve her birini şu kurallara karşı tarar:
 
 | Kontrol | Ne arar |
@@ -33,12 +33,12 @@ Gerçek verinle 7 hafta üretir ve her birini şu kurallara karşı tarar:
 | YETKİSİZ | Bakamadığı bölüme atanmış personel |
 | SAAT_DIŞI | Dükkân saatleri dışına taşan vardiya |
 
-### `test_izin_gunu.js` — izin günü koruması
+### `test_izin_gunu.js`, izin günü koruması
 15 Ağustos'ta bulunan hatanın tekrar etmediğini doğrular:
 bir personelin izin gününe elle "çalışsın" yazılınca, jeneratör ona
-**başka bir gün** izin vermeli — izinsiz bırakmamalı.
+**başka bir gün** izin vermeli, izinsiz bırakmamalı.
 
-### `test_borc_alacak_yenileme.js` — panel donması
+### `test_borc_alacak_yenileme.js`, panel donması
 Hesaplama sürerken hafta değiştirilince Borç/Alacak panelinin
 eski rakamlarda donup kalmadığını doğrular.
 
@@ -48,13 +48,13 @@ eski rakamlarda donup kalmadığını doğrular.
 
 Denetim şunları bulursa **panik yok**, bunlar hata değil:
 
-- **SORUMLU_YOK — Pazar günü:** Bilerek boş bırakılıyor, o gün herkes aynı
+- **SORUMLU_YOK: Pazar günü:** Bilerek boş bırakılıyor, o gün herkes aynı
   vardiyada (kurallar madde 4).
 - **SORUMLU_ERKEN:** Genelde kullanıcının kendi elle atadığı sorumludan
   kaynaklanır; jeneratör kullanıcının kararını korur ve 2. panelde uyarır.
 - **KAPSAMA:** Jeneratör kapatamadığı açıkları gizlemez, raporunda listeler.
   Doğrulandı: bulduğu açık sayısı denetimin bulduğuyla birebir aynı (40=40),
-  yani sessizce gizlenen açık yok. Çoğu Fotokopi bölümünde — o bölüme
+  yani sessizce gizlenen açık yok. Çoğu Fotokopi bölümünde, o bölüme
   bakabilen personel sayısı yetersiz.
 
 ---

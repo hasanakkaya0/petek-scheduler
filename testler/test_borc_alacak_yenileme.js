@@ -22,5 +22,5 @@
 
   const s = (balanceCache['Kişi A']||{}).thisWeek;
   console.log('  hafta 27 Temmuz\'a gecti, ekrandaki deger:', s, ' (dogrusu: -21)');
-  console.log(s === -21 ? '  >>> GECTI' : '  >>> KALDI — panelde ESKI deger takili');
+  console.log(s === -21 ? '  >>> GECTI' : '  >>> KALDI: panelde ESKI deger takili');
 })();

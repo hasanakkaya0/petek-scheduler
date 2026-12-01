@@ -3,7 +3,7 @@
    Haftalik cizelgeyi bir resim dosyasi olarak cizip indirir.
    "Gorsel indir" butonuna basildiginda calisir.
 
-   DUZEN: satirlar = gunler, sutunlar = personel.  Bu duzen KORUNACAK —
+   DUZEN: satirlar = gunler, sutunlar = personel.  Bu duzen KORUNACAK,
    kullanicinin alistigi standart budur, degistirilmedi.
 
    Bu bolum kendi basina calisir; sadece cizim aninda ROSTER, weekData,
@@ -26,7 +26,7 @@ function exportPng(){
 
   // GÖREV DEĞİŞİMİ satırları: bir kişinin o gün KAÇ görev değişimi varsa HEPSİ yazılır (saat aralığı + bölüm adı),
   // en erken olan üstte. Sığıyorsa tek satır ("11:00–14:00 Kasa"), sığmazsa iki satır (saat / bölüm adı).
-  // (Eskiden yalnız ilki yazılıp yanına "+1" konuyordu — kişi ikinci görevi ne zaman yapacağını göremiyordu.)
+  // (Eskiden yalnız ilki yazılıp yanına "+1" konuyordu, kişi ikinci görevi ne zaman yapacağını göremiyordu.)
   // Satır sayısı arttıkça O GÜNÜN yüksekliği uzar; yazı küçülmez/kesilmez.
   const BLOK_MAXW = empColW - 8, BLOK_SATIR = 13, BLOK_ILK_Y = 75;
   function blokSatirlari(a){
@@ -139,7 +139,7 @@ function exportPng(){
     const rowTop = gridTop + headH + satirUstleri[r];
     const midY = rowTop + rh/2;
 
-    // Satir ayrimi — gunleri gozle ayirmak icin cok hafif zemin.
+    // Satir ayrimi, gunleri gozle ayirmak icin cok hafif zemin.
     // DUZ ALTERNASYON, istisna yok. (Daha once Pazar'a ayri koyu ton verilmisti;
     // Cumartesi de renkli siraya denk geldigi icin alt alta iki renkli satir
     // olusuyor ve tablo asagi dogru koyulasiyormus gibi duruyordu.)
@@ -194,7 +194,7 @@ function exportPng(){
           ctx.fillStyle = '#fff';
           satirlariYaz(adSatirlari, cx, by + bh/2 + 1, 15);
         }
-        // Saat: en onemli bilgi — koyu ve mumkun olan en buyuk punto (16),
+        // Saat: en onemli bilgi, koyu ve mumkun olan en buyuk punto (16),
         // 118px sutuna tam sigan sinir bu.
         ctx.fillStyle = '#262220'; ctx.font = '700 16px ui-monospace, monospace';
         ctx.fillText(`${a.start}–${a.end}`, cx, rowTop + 59);
@@ -207,13 +207,13 @@ function exportPng(){
         });
       } else {
         ctx.fillStyle = '#B7AE9C'; ctx.font = 'italic 14px system-ui, sans-serif';
-        ctx.fillText('—', cx, midY);
+        ctx.fillText('-', cx, midY);
       }
     });
 
-    // akşam sorumlusu — isim iki satıra bölünür ("Kişi J" / "Sert"); sütun dar (100 px) olsun diye
+    // akşam sorumlusu, isim iki satıra bölünür ("Kişi J" / "Sert"); sütun dar (100 px) olsun diye
     ctx.fillStyle = '#262220'; ctx.font = '700 15px ui-monospace, monospace';
-    const supAd = weekData.days[key].sup || '—';
+    const supAd = weekData.days[key].sup || '-';
     const supBosluk = supAd.indexOf(' ');
     const supSatirlar = supBosluk > 0 ? [supAd.slice(0, supBosluk), supAd.slice(supBosluk + 1)] : [supAd];
     satirlariYaz(supSatirlar.map(s => truncate(s, supColW - 12)), supX + supColW/2, midY, 18);
@@ -223,7 +223,7 @@ function exportPng(){
     ctx.beginPath(); ctx.moveTo(gridLeft, rowTop + rh); ctx.lineTo(W - pad0, rowTop + rh); ctx.stroke();
   }
 
-  // Personel sutunlari arasi ince ayiricilar — 16 sutun yan yana olunca
+  // Personel sutunlari arasi ince ayiricilar, 16 sutun yan yana olunca
   // hucreler birbirine karisiyordu; bu cizgiler gozun sutunu takip etmesini saglar.
   ctx.strokeStyle = '#E0DACB'; ctx.lineWidth = 1;
   for(let i = 1; i < emps.length; i++){

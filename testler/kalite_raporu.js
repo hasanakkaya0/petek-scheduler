@@ -85,12 +85,12 @@
   console.log('2) SAAT (kotaya gore eksik calisma)');
   console.log('   toplam eksik : ' + T.saatEksik.toFixed(1) + ' saat  (haftada ~' + (T.saatEksik/N).toFixed(1) + ' saat)');
   console.log('');
-  console.log('3) DINLENME — kapanis yapip ertesi sabah aciliса gelen');
+  console.log('3) DINLENME: kapanis yapip ertesi sabah aciliса gelen');
   console.log('   vaka sayisi : ' + T.clopening.length + '  (haftada ~' + (T.clopening.length/N).toFixed(1) + ')');
   T.clopening.slice(0,10).forEach(x=>console.log('      ! ' + x));
   if(T.clopening.length>10) console.log('      ... +' + (T.clopening.length-10));
   console.log('');
-  console.log('4) ADALET — ' + N + ' haftada kapanis / Pazar sayilari');
+  console.log('4) ADALET: ' + N + ' haftada kapanis / Pazar sayilari');
   console.log('   Kisi           kapanis   Pazar');
   Object.keys(T.kapanis).sort((a,b)=>T.kapanis[b]-T.kapanis[a]).forEach(n=>{
     console.log('   ' + n.split(' ')[0].padEnd(13) + String(T.kapanis[n]).padStart(5) + String(T.pazar[n]||0).padStart(8));
@@ -98,7 +98,7 @@
   const vals = Object.values(T.kapanis);
   console.log('   --> en cok ' + Math.max(...vals) + ' / en az ' + Math.min(...vals) + ' kapanis  (fark ' + (Math.max(...vals)-Math.min(...vals)) + ')');
   console.log('');
-  console.log('5) SUREKLILIK — kisi basi FARKLI vardiya saati sayisi (hafta ici)');
+  console.log('5) SUREKLILIK: kisi basi FARKLI vardiya saati sayisi (hafta ici)');
   console.log('   (1-2 iyi, 4+ = her gun baska saat, personel sasirir)');
   Object.entries(T.desen).map(([n,arr])=>[n, (arr.reduce((a,b)=>a+b,0)/arr.length)])
     .sort((a,b)=>b[1]-a[1]).forEach(([n,ort])=>{

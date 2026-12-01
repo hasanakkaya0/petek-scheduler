@@ -5,11 +5,11 @@
    daha çıkmaz; ⋯ Daha fazla → "✨ Neler değişti?" ile yeniden açılabilir.
 
    Yeni bir duyuru için: YENILIK_KIMLIK'i değiştir + adimlar() metnini yaz.
-   Gerçek personel adları buraya YAZILMAZ (depo herkese açık) — kimin
+   Gerçek personel adları buraya YAZILMAZ (depo herkese açık), kimin
    ayarlandığı açılışta veriden (PEOPLE) okunur.
 ===================================================================== */
 const Yenilikler = (function(){
-  const YENILIK_KIMLIK = '2026-12-zorunlu-izin';
+  const YENILIK_KIMLIK = '2026-12-zorunlu-izin-gorunum';   // degisince herkese bir kez daha cikar
   const ANAHTAR = 'petek-yenilik-goruldu';
   const GUN = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
   const api = {};
@@ -31,13 +31,13 @@ const Yenilikler = (function(){
     const kisiler = api.zorunluOzet(typeof PEOPLE !== 'undefined' ? PEOPLE : []);
     const liste = kisiler.length
       ? `<div class="yn-kutu"><b>Şu an ayarlı zorunlu izinler</b>` +
-        kisiler.map(k => `<div>· ${k.ad} — ${k.ne}${k.buHafta && k.ne.startsWith('dönüşümlü') ? ` <span class="yn-soluk">(ekrandaki hafta: ${k.buHafta})</span>` : ''}</div>`).join('') +
+        kisiler.map(k => `<div>· ${k.ad}: ${k.ne}${k.buHafta && k.ne.startsWith('dönüşümlü') ? ` <span class="yn-soluk">(ekrandaki hafta: ${k.buHafta})</span>` : ''}</div>`).join('') +
         `</div>`
       : '';
     return `
       <ol class="yn-adim">
-        <li><b>Zorunlu izin günü.</b> Bir kişinin izin günü artık "tercih" değil <b>kesin</b> olabilir.
-          Otomatik liste o kişiye o günü <b>her hafta</b> izin yazar.</li>
+        <li><b>Zorunlu izin günü.</b> Bir kişinin izin günü artık "tercih" değil kesin olabilir.
+          Otomatik liste o kişiye o günü her hafta izin yazar.</li>
         <li><b>İki gün arasında dönüşümlü izin.</b> Eskiden sadece Cumartesi/Pazar dönüşümlü olabiliyordu.
           Artık istediğin iki günü seçebilirsin (ör. bir hafta Cuma, bir hafta Pazar).</li>
         <li><b>Nasıl ayarlanır?</b> <i>Ayarlar → Personel</i> → kişinin adına tıkla →
@@ -47,7 +47,14 @@ const Yenilikler = (function(){
           <b>Otomatik oluştur</b> raporunda uyarı çıkar; o günü elle düzeltirsin. Bir güne elle "çalışsın" (📌) yazarsan
           senin yazdığın geçerli olur.</li>
       </ol>
-      ${liste}`;
+      ${liste}
+      <div class="yn-baslik">Görünümde küçük düzenlemeler</div>
+      <ul class="yn-adim">
+        <li>Çizelgede <b>Cumartesi ve Pazar</b> satırları hafif bir renkle ayrışıyor.</li>
+        <li>"Bu haftanın durumu" kutusunda <b>Kota üstü mesai</b> listesi kapalı geliyor; görmek için başlığa tıkla.
+          Sorunlar ve eksik saatler eskisi gibi açık.</li>
+        <li>Yazılar sadeleşti: uzun çizgiler kalktı, daktilo yazı tipi yalnızca saatlerde kaldı.</li>
+      </ul>`;
   }
 
   api.goster = function(){

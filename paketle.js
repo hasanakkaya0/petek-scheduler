@@ -1,5 +1,5 @@
 /* =====================================================================
-   PAKETLEYICI — dagitim icin TEK DOSYA uretir
+   PAKETLEYICI: dagitim icin TEK DOSYA uretir
    Kullanim:  PAKETLE.bat dosyasina cift tikla (ya da: node paketle.js)
 
    app/ klasorundeki index.html + css + js dosyalarini birlestirip
@@ -37,7 +37,7 @@ try {
   if (!jsEtiketleri.length) throw new Error('index.html icinde JS baglantisi bulunamadi.');
   let sayac = 0;
   for (const m of jsEtiketleri) {
-    if (/^https?:/.test(m[1])) continue;   // dis kutuphane (Firebase CDN) — oldugu gibi birak
+    if (/^https?:/.test(m[1])) continue;   // dis kutuphane (Firebase CDN): oldugu gibi birak
     const yol = path.join(APP, m[1].split("?")[0]);
     if (!fs.existsSync(yol)) throw new Error('Eksik dosya: ' + m[1]);
     const kod = fs.readFileSync(yol, 'utf8');
@@ -52,7 +52,7 @@ try {
   // --- 4) Surum notu ekle ---
   html = html.replace(
     /<title>([^<]*)<\/title>/,
-    `<title>$1</title>\n<!-- Tek dosya surum — ${bugun()} tarihinde paketlendi. Kaynak: D:\\Coding\\PetekCalismaProgrami -->`
+    `<title>$1</title>\n<!-- Tek dosya surum, ${bugun()} tarihinde paketlendi. Kaynak: D:\\Coding\\PetekCalismaProgrami -->`
   );
 
   if (!fs.existsSync(CIKTI_KLASOR)) fs.mkdirSync(CIKTI_KLASOR);
@@ -60,7 +60,7 @@ try {
 
   const kb = Math.round(fs.statSync(CIKTI).size / 1024);
   console.log('');
-  console.log('  TAMAM — tek dosya olusturuldu');
+  console.log('  TAMAM: tek dosya olusturuldu');
   console.log('');
   console.log('  Dosya : dagitim\\PetekProgram.html');
   console.log('  Boyut : ' + kb + ' KB');

@@ -1,5 +1,5 @@
 /* ============================================================
-   BIRLIKTE CALISMA TESTI — "baska bilgisayarda da bu hafta acik" uyarisi
+   BIRLIKTE CALISMA TESTI: "baska bilgisayarda da bu hafta acik" uyarisi
    Bkz. js/birlikte.js, index.html (uzakDegisimiKaydet, scheduleSave),
    js/render.js (renderHeader -> Birlikte.hafta)
    ============================================================ */

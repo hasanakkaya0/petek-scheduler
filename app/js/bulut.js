@@ -97,10 +97,10 @@ const Bulut = (function(){
   };
 
   // Bulutta hiç kayıt yok mu? (ilk kurulum / taşıma kararı için)
-  // ("presence:" kayıtları — kim hangi haftayı açtı — gerçek veri sayılmaz)
+  // ("presence:" kayıtları, kim hangi haftayı açtı, gerçek veri sayılmaz)
   api.bosMu = () => [...veri.keys()].filter(k => !k.startsWith('presence:')).length === 0;
 
-  // Otomatik kopyalar (js/oto-kopya.js) — ayrı koleksiyon
+  // Otomatik kopyalar (js/oto-kopya.js), ayrı koleksiyon
   api.kopyaYaz = (id, data) => Promise.resolve(adapter.kopyaYaz(id, data));
   api.kopyaOku = id => Promise.resolve(adapter.kopyaOku(id));
   api.kopyaVarMi = id => Promise.resolve(adapter.kopyaVarMi(id));

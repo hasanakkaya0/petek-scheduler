@@ -1,5 +1,5 @@
 /* =====================================================================
-   SEKMELER — Çizelge / Sayaçlar / Ayarlar
+   SEKMELER: Çizelge / Sayaçlar / Ayarlar
    Sayfa uzadığı için paneller üç sekmeye ayrıldı:
      cizelge : Haftalık çizelge + Kapsama kontrolü   (her gün bakılanlar)
      sayac   : Borç/Alacak + Yıllık izin             (ara sıra bakılanlar)
