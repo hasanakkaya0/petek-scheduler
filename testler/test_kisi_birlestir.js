@@ -12,7 +12,7 @@
   global.alert = () => {};
 
   // ---------- 1) Ad karsilastirma ----------
-  K('norm: noktalama, buyuk/kucuk harf ve Turkce harf farki yok sayilir', KisiBirlestir.norm('Kişi Mnur H.') === 'seymanur h' && KisiBirlestir.norm('ÇAĞLAR  Bey') === 'caglar bey');
+  K('norm: noktalama, buyuk/kucuk harf ve Turkce harf farki yok sayilir', KisiBirlestir.norm('Kişi N H.') === 'kisi n h' && KisiBirlestir.norm('KİŞİ L  Bey') === 'kisi l bey');
   K('ilkAd: "Defne Hanım." -> defne', KisiBirlestir.ilkAd('Defne Hanım.') === 'defne' && KisiBirlestir.ilkAd('Defne Hanım') === 'defne');
 
   // ---------- 2) Uydurma kadro ----------

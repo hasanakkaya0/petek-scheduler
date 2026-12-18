@@ -7,7 +7,7 @@
   console.log('Ana fotokopici :', ana.name, '(kota '+ana.hours+' sa)');
   console.log('Yan gorevli    :', yan.name, '(kota '+yan.hours+' sa)  <- Fotokopi ikinci gorev olarak ekleniyor');
 
-  // "Cağlar" senaryosu: yan gorevlinin ana gorevleri arasina FOTOKOPI ekle (ikinci sirada)
+  // "Kişi L" senaryosu: yan gorevlinin ana gorevleri arasina FOTOKOPI ekle (ikinci sirada)
   const yedek = yan.primary.slice();
   yan.primary = yedek.concat(['FOTOKOPI']);
 
