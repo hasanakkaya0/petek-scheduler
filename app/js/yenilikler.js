@@ -9,7 +9,7 @@
    ayarlandığı açılışta veriden (PEOPLE) okunur.
 ===================================================================== */
 const Yenilikler = (function(){
-  const YENILIK_KIMLIK = '2026-12-zorunlu-izin-gorunum';   // degisince herkese bir kez daha cikar
+  const YENILIK_KIMLIK = '2026-12-haftalik-saat-erken-gelis';   // degisince herkese bir kez daha cikar
   const ANAHTAR = 'petek-yenilik-goruldu';
   const GUN = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
   const api = {};
@@ -28,6 +28,8 @@ const Yenilikler = (function(){
   };
 
   function icerik(){
+    const erkenler = (typeof PEOPLE !== 'undefined' ? PEOPLE : []).filter(p => p.erkenGelis && !p.endWeek)
+      .map(p => `${p.name} (${p.erkenGelis})`);
     const kisiler = api.zorunluOzet(typeof PEOPLE !== 'undefined' ? PEOPLE : []);
     const liste = kisiler.length
       ? `<div class="yn-kutu"><b>Şu an ayarlı zorunlu izinler</b>` +
@@ -35,6 +37,19 @@ const Yenilikler = (function(){
         `</div>`
       : '';
     return `
+      <div class="yn-baslik">Saat kontrolü ve erken gelenler</div>
+      <ol class="yn-adim">
+        <li><b>Saatler artık haftalık kontrol ediliyor.</b> Bir gün uzun (ör. 09:00-20:00), başka bir gün kısa yazınca
+          her gün için ayrı not çıkmaz. Sadece haftanın toplamı eksik ya da fazlaysa bir kez yazar:
+          "bu hafta 51 saat, olması gereken 53" gibi.</li>
+        <li><b>Hafta içi erken gelenler.</b> <i>Ayarlar → Personel</i> → kişinin adı →
+          <i>Hafta içi açılışta erken gelir</i> alanına saati yaz (ör. 08:30). Otomatik liste o kişinin
+          Pazartesi-Cuma açılış vardiyasını bu saatte başlatır, günlük saati değişmez.
+          ${erkenler.length ? `<span class="yn-soluk">Şu an ayarlı: ${erkenler.join(', ')}</span>` : ''}</li>
+        <li><b>Ayarlar tamamlandı.</b> Günlük saati boş kalan kişilerin saatleri girildi. Pazar günü sık
+          çalıştıkları bölümler de yedek yetki olarak eklendi, o yüzden Pazar uyarıları azalır.</li>
+      </ol>
+      <div class="yn-baslik">Önceki yenilik: zorunlu izin günleri</div>
       <ol class="yn-adim">
         <li><b>Zorunlu izin günü.</b> Bir kişinin izin günü artık "tercih" değil kesin olabilir.
           Otomatik liste o kişiye o günü her hafta izin yazar.</li>
@@ -51,7 +66,7 @@ const Yenilikler = (function(){
       <div class="yn-baslik">Görünümde küçük düzenlemeler</div>
       <ul class="yn-adim">
         <li>Çizelgede <b>Cumartesi ve Pazar</b> satırları hafif bir renkle ayrışıyor.</li>
-        <li>"Bu haftanın durumu" kutusunda <b>Kota üstü mesai</b> listesi kapalı geliyor; görmek için başlığa tıkla.
+        <li>"Bu haftanın durumu" kutusunda <b>Haftalık fazla mesai</b> listesi kapalı geliyor; görmek için başlığa tıkla.
           Sorunlar ve eksik saatler eskisi gibi açık.</li>
         <li>Yazılar sadeleşti: uzun çizgiler kalktı, daktilo yazı tipi yalnızca saatlerde kaldı.</li>
       </ul>`;

@@ -45,6 +45,7 @@ function personelSatiri(p, idx){
     tags.push('<span class="ptag oncall">bu hafta kadroda değil</span>');
   if(p.maxClose != null) tags.push(`<span class="ptag">en fazla ${p.maxClose} geç çıkış</span>`);
   if(p.earlyDays) tags.push(`<span class="ptag">${p.earlyDays} gün kapanışa kalmaz</span>`);
+  if(p.erkenGelis) tags.push(`<span class="ptag">hafta içi geliş ${p.erkenGelis}</span>`);
   if(p.offDays != null) tags.push(`<span class="ptag">haftada ${p.offDays} gün izin</span>`);
   if(p.prefOff === 'weekend') tags.push('<span class="ptag">izin: hafta sonu</span>');
   const GK = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
@@ -176,6 +177,7 @@ function openPerson(name){
   document.getElementById('pOnCall').value = (p && p.onCall) ? '1' : '0';
   document.getElementById('pMaxClose').value = (p && p.maxClose != null) ? p.maxClose : '';
   document.getElementById('pEarly').value = (p && p.earlyDays) ? p.earlyDays : '';
+  document.getElementById('pErkenGelis').value = (p && p.erkenGelis) ? p.erkenGelis : '';
   document.getElementById('pOffDays').value = (p && p.offDays != null) ? p.offDays : '';
   document.getElementById('pWeeklyMax').value = (p && p.weeklyMax != null) ? p.weeklyMax : '';
   document.getElementById('pIzinHakki').value = (p && p.izinHakki != null) ? p.izinHakki : '';
@@ -251,6 +253,8 @@ document.getElementById('pSave').addEventListener('click', async () => {
   if(document.getElementById('pOnCall').value === '1') rec.onCall = true;
   if(maxCloseVal !== '') rec.maxClose = Number(maxCloseVal);
   if(earlyVal !== '' && Number(earlyVal) > 0) rec.earlyDays = Number(earlyVal);
+  const erkenGelis = document.getElementById('pErkenGelis').value;
+  if(erkenGelis) rec.erkenGelis = erkenGelis;
   const offDaysVal = document.getElementById('pOffDays').value;
   if(offDaysVal !== '') rec.offDays = Number(offDaysVal);
   const prefOff = document.getElementById('pPrefOff').value;

@@ -172,35 +172,23 @@ function renderWeekWarnings(){
       + offBoth.map(n => `<div class="info-item">${n}: hem Cumartesi hem Pazar izinli</div>`).join('');
   }
 
-  // 2) günlük saat kotası (kurallar.md madde 5)
-  //    kota ALTI  -> gerçek hata (eksik çalışma)
-  //    kota ÜSTÜ  -> normal (personel eksikliğinde uzayan mesai), sadece bilgi notu
+  // 2) HAFTALIK saat kotası: uzun ve kısa günler birbirini dengeler (bkz. haftalikSaatFarklari)
+  //    eksik -> uyarı (açık kalır), fazla -> bilgi notu (katlı)
+  const GKISA = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  const gunOzeti = x => x.gunler.map(g => `${GKISA[g.i]} ${g.sure}`).join(', ');
   const under = [], over = [];
-  ROSTER.forEach(p => {
-    if(!p.hours) return;
-    keys.forEach((key, i) => {
-      const a = weekData.days[key].assignments[p.name];
-      if(!isWorking(a)) return;
-      const dur = (toMin(a.end) - toMin(a.start)) / 60;
-      const diff = dur - p.hours;
-      // Dükkânın açık olduğu süre kotadan kısaysa (ör. Pazar 11–20 = 9 saat),
-      // tüm günü kapsayan vardiya "eksik" sayılmaz.
-      const oh = operatingHours(addDays(currentMonday, i));
-      const spanH = (toMin(oh.close) - toMin(oh.open)) / 60;
-      const coversWholeDay = toMin(a.start) <= toMin(oh.open) && toMin(a.end) >= toMin(oh.close);
-      if(diff < -0.01 && !a.early && !a.sundayComp && !(coversWholeDay && spanH < p.hours))
-        under.push(`${p.name}, ${DAY_NAMES[i]}: ${a.start}–${a.end} = ${dur} saat (kota ${p.hours}, ${(-diff)} saat eksik)`);
-      else if(diff > 0.01) over.push(`${p.name}, ${DAY_NAMES[i]}: ${a.start}–${a.end} = ${dur} saat (kota ${p.hours}, +${diff} saat fazla mesai)`);
-    });
+  haftalikSaatFarklari().forEach(x => {
+    const satir = `${x.p.name}: bu hafta ${x.toplam} saat, olması gereken ${x.beklenen}`;
+    if(x.fark < 0) under.push(`${satir} (${-x.fark} saat eksik). Günler: ${gunOzeti(x)}`);
+    else over.push(`${satir} (+${x.fark} saat fazla). Günler: ${gunOzeti(x)}`);
   });
   if(under.length){
-    html += `<div class="warn-head" style="margin-top:12px;">⚠ Günlük saat eksik</div>`
+    html += `<div class="warn-head" style="margin-top:12px;">⚠ Haftalık saat eksik</div>`
       + under.map(t => `<div class="viol-item">${t}</div>`).join('');
   }
   if(over.length){
-    // Rutin bilgi (personel eksikliğinde normal): uzun liste olduğu için katlı gelir,
-    // başlığa tıklayınca açılır. Eksik saat gibi uyarılar açık kalır.
-    html += `<details class="info-katla"><summary class="info-head" style="margin-top:12px;">ℹ Kota üstü mesai (${over.length}): personel eksikliğinde normal</summary>`
+    // Rutin bilgi (personel eksikliğinde normal): katlı gelir, başlığa tıklayınca açılır.
+    html += `<details class="info-katla"><summary class="info-head" style="margin-top:12px;">ℹ Haftalık fazla mesai (${over.length}): personel eksikliğinde normal</summary>`
       + over.map(t => `<div class="info-item">${t}</div>`).join('') + `</details>`;
   }
 
@@ -328,6 +316,43 @@ document.getElementById('btnSuggest').addEventListener('click', renderSuggestion
 let sonOlusturmaRaporu = null;
 let sonOlusturmaZamani = null;
 
+/* HAFTALIK SAAT KONTROLÜ
+   Patron bazı günleri uzun (09:00-20:00), bazılarını kısa yazıp haftayı dengeliyor.
+   Bu yüzden saat günlük değil HAFTALIK toplamla karşılaştırılır. Günlük farklar
+   Borç/Alacak sayacıyla aynı kuralla toplanır (Pazar telafisi ve dükkan saatinden
+   kısa gün nötr). Pazar çalışan ama haftasında telafi işareti olmayan kişide
+   (elle yazılmış hafta) 1 saat eksik normal sayılır: Pazar telafisi.
+   Dönüş: [{p, toplam, beklenen, fark, gunler:[{i, sure}]}], yalnız fark ≠ 0 olanlar. */
+function haftalikSaatFarklari(){
+  const sonuc = [];
+  if(!weekData) return sonuc;
+  const keys = [...Array(7)].map((_,i) => fmtDate(addDays(currentMonday, i)));
+  ROSTER.forEach(p => {
+    if(!p.hours || isOnCall(p)) return;
+    let toplam = 0, fark = 0, pazarCalisti = false, pazarNotr = false, telafiVar = false;
+    const gunler = [];
+    keys.forEach((k, i) => {
+      const a = weekData.days[k] && weekData.days[k].assignments[p.name];
+      if(!isWorking(a)) return;
+      const sure = (toMin(a.end) - toMin(a.start)) / 60;
+      toplam += sure; gunler.push({i, sure});
+      const oh = operatingHours(addDays(currentMonday, i));
+      const spanH = (toMin(oh.close) - toMin(oh.open)) / 60;
+      const tumGun = toMin(a.start) <= toMin(oh.open) && toMin(a.end) >= toMin(oh.close);
+      if(i === 6) pazarCalisti = true;
+      if(a.sundayComp){ telafiVar = true; return; }
+      if(a.early && sure < p.hours) return;                 // jeneratörün bilinçli erken çıkışı
+      if(tumGun && spanH < p.hours){ if(i === 6) pazarNotr = true; return; }
+      fark += sure - p.hours;
+    });
+    if(sundayComp && pazarCalisti && !pazarNotr && !telafiVar) fark += 1;
+    fark = Math.round(fark * 10) / 10;
+    if(Math.abs(fark) < 0.05) return;
+    sonuc.push({p, toplam, beklenen: Math.round((toplam - fark) * 10) / 10, fark, gunler});
+  });
+  return sonuc;
+}
+
 function haftaSorunlariniHesapla(){
   const sorunlar = [], notlar = [];
   if(!weekData) return {sorunlar, notlar, sabit:0, bosGunler:[], bosHafta:false};
@@ -409,16 +434,9 @@ function haftaSorunlariniHesapla(){
       sorunlar.push({tur:'sorumlu', metin:`${DAY_NAMES[i]}: ${d.sup} akşam sorumlusu ama ${a.end}'de çıkıyor (kapanış ${hhmm(kapanis)})`});
   });
 
-  // 5) KOTA SAPMASI (bilgi)
-  ROSTER.forEach(p => {
-    if(!p.hours) return;
-    keys.forEach((k, i) => {
-      const a = weekData.days[k].assignments[p.name];
-      if(!isWorking(a)) return;
-      const sure = (toMin(a.end) - toMin(a.start)) / 60;
-      const fark = sure - p.hours;
-      if(fark > 0.01) notlar.push(`${DAY_NAMES[i]}: ${p.name} ${sure} saat çalışıyor (kotası ${p.hours}, +${fark} fazla)`);
-    });
+  // 5) HAFTALIK SAAT FAZLASI (bilgi). Eksik saat aşağıdaki kontrol panelinde uyarı olarak çıkar.
+  if(!bosHafta) haftalikSaatFarklari().forEach(x => {
+    if(x.fark > 0) notlar.push(`${x.p.name} bu hafta ${x.toplam} saat çalışıyor (olması gereken ${x.beklenen}, +${x.fark} fazla)`);
   });
 
   return {sorunlar, notlar, sabit: (typeof sabitHucreSay === 'function' ? sabitHucreSay() : 0), bosGunler, bosHafta};

@@ -271,9 +271,20 @@ function makeShift(p, dObj, mode){
   const oM = toMin(open), cM = toMin(close);
   const span = cM - oM;
   const dur = Math.min(p.hours ? p.hours*60 : span, span);
-  return (mode === 'close')
-    ? {start: hhmm(cM - dur), end: hhmm(cM)}
-    : {start: hhmm(oM), end: hhmm(oM + dur)};
+  if(mode === 'close') return {start: hhmm(cM - dur), end: hhmm(cM)};
+  // "Hafta içi erken gelir" (ör. 08:30): açılış vardiyası o saatte başlar, süre aynı
+  // kalır (çıkış da o kadar erken olur). Hafta sonu ve açılıştan geç saat yazılmışsa etkisiz.
+  const eM = erkenGelisDakika(p, dObj);
+  if(eM != null && eM < oM) return {start: hhmm(eM), end: hhmm(eM + dur)};
+  return {start: hhmm(oM), end: hhmm(oM + dur)};
+}
+
+// Kişinin o gün erken geliş saati (dakika) ya da null. Yalnız Pazartesi-Cuma.
+function erkenGelisDakika(p, dObj){
+  if(!p || !p.erkenGelis) return null;
+  const g = dObj.getDay();
+  if(g === 0 || g === 6) return null;
+  return toMin(p.erkenGelis);
 }
 
 // ORTA VARDİYA: istenen saatte başlayan (ne açılışa ne kapanışa yaslı)
