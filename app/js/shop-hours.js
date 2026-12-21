@@ -117,15 +117,30 @@ if(shopHoursKutu){
   });
 }
 
-document.getElementById('btnAddShopHours').addEventListener('click', () => {
-  // Yeni düzen: sonuncunun kopyası, başlangıç tarihi = gelecek ayın 1'i
-  const bugun = new Date();
-  const sonraki = new Date(bugun.getFullYear(), bugun.getMonth() + 1, 1);
-  let from = fmtDate(sonraki);
+// Yeni düzen: önce TARİH sorulur (eskiden kendiliğinden gelecek ayın 1'i oluyordu,
+// ay ortasında başlayan değişiklik yanlış haftaya uygulanabiliyordu). Varsayılan: gelecek Pazartesi.
+function yeniDuzenEkle(from){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(from || '')){ alert('Bir başlangıç tarihi seç.'); return false; }
   const kopya = JSON.parse(JSON.stringify(SHOP_HOURS));
-  while(kopya.some(x => x.from === from)){
-    const d = new Date(from + 'T00:00'); d.setDate(d.getDate() + 1); from = fmtDate(d);
-  }
-  kopya.push({from, days: JSON.parse(JSON.stringify(kopya[kopya.length - 1].days))});
+  if(kopya.some(x => x.from === from)){ alert(from + ' tarihinde başlayan bir düzen zaten var. Onun saatlerini değiştirebilirsin.'); return false; }
+  // Yeni düzen, o tarihte geçerli olan düzenin kopyasıyla başlar
+  const onceki = kopya.filter(x => !x.from || x.from <= from).sort((a, b) => (a.from || '').localeCompare(b.from || '')).pop();
+  kopya.push({from, days: JSON.parse(JSON.stringify((onceki || kopya[kopya.length - 1]).days))});
   dukkanSaatleriniUygula(kopya);
+  return true;
+}
+
+document.getElementById('btnAddShopHours').addEventListener('click', () => {
+  const kutu = document.getElementById('yeniDuzenKutu');
+  const bugun = new Date();
+  const pzt = addDays(bugun, ((8 - bugun.getDay()) % 7) || 7);   // gelecek Pazartesi
+  document.getElementById('yeniDuzenTarih').value = fmtDate(pzt);
+  kutu.hidden = false;
+});
+document.getElementById('yeniDuzenTamam').addEventListener('click', () => {
+  if(yeniDuzenEkle(document.getElementById('yeniDuzenTarih').value))
+    document.getElementById('yeniDuzenKutu').hidden = true;
+});
+document.getElementById('yeniDuzenVazgec').addEventListener('click', () => {
+  document.getElementById('yeniDuzenKutu').hidden = true;
 });

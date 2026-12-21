@@ -9,7 +9,7 @@
    ayarlandığı açılışta veriden (PEOPLE) okunur.
 ===================================================================== */
 const Yenilikler = (function(){
-  const YENILIK_KIMLIK = '2026-12-haftalik-saat-borc-pazar';   // degisince herkese bir kez daha cikar
+  const YENILIK_KIMLIK = '2026-12-aylik-rapor-kopyala';   // degisince herkese bir kez daha cikar
   const ANAHTAR = 'petek-yenilik-goruldu';
   const GUN = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
   const api = {};
@@ -37,6 +37,15 @@ const Yenilikler = (function(){
         `</div>`
       : '';
     return `
+      <div class="yn-baslik">Yeni: aylık rapor ve kolay paylaşım</div>
+      <ol class="yn-adim">
+        <li><b>🗓 Aylık saat raporu.</b> <i>Sayaçlar</i> sekmesinin en altında. Ayı seç, herkesin o ay kaç gün ve
+          kaç saat çalıştığını, Pazar ve kapanış sayısını, izin günlerini görürsün. Elle saymana gerek kalmaz.
+          <b>📥 Excel'e indir</b> ile dosya olarak da alabilirsin.</li>
+        <li><b>📋 Görseli kopyala.</b> <i>Görsel indir</i>'in yanında. Basınca çizelge resmi kopyalanır,
+          WhatsApp'ta mesaj kutusuna tıklayıp <b>Ctrl+V</b> ile yapıştırırsın. <i>Görsel indir</i> eskisi gibi duruyor.</li>
+        <li><b>Dükkân saatlerinde yeni düzen</b> eklerken artık hangi tarihten başlayacağı soruluyor.</li>
+      </ol>
       <div class="yn-baslik">Saat kontrolü ve erken gelenler</div>
       <ol class="yn-adim">
         <li><b>Saatler artık haftalık kontrol ediliyor.</b> Bir gün uzun (ör. 09:00-20:00), başka bir gün kısa yazınca

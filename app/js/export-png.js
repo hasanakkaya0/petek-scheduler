@@ -10,7 +10,7 @@
    ZONE_MAP ve currentMonday verilerini okur.
 ===================================================================== */
 
-function exportPng(){
+function exportPng(mod){
   const scale = 2;
   // Personel sutunu genisligi (empColW) ve gun sutunu AYNI: 16 punto saat 118px sutuna tam sigiyor.
   // Akşam sorumlusu sutunu 150 -> 100 px: baslik ve isimler IKI SATIRA bolunuyor
@@ -238,6 +238,8 @@ function exportPng(){
   ctx.beginPath(); ctx.moveTo(gridLeft + dayColW, gridTop); ctx.lineTo(gridLeft + dayColW, gridTop + headH + gunlerToplami); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(supX, gridTop); ctx.lineTo(supX, gridTop + headH + gunlerToplami); ctx.stroke();
 
+  // kopyala: resim panoya gider, WhatsApp'ta Ctrl+V ile yapıştırılır
+  if(mod === 'kopyala') return gorseliPanoyaKopyala(canvas);
   // indir
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');
@@ -245,6 +247,23 @@ function exportPng(){
   a.download = `petek_program_${fmtDate(currentMonday)}.png`;
   a.click();
 }
+// Panoya kopyalama tarayıcı desteği ister (Chrome/Edge, güvenli adres). Olmazsa indirmeye düşer.
+function gorseliPanoyaKopyala(canvas){
+  const indir = () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `petek_program_${fmtDate(currentMonday)}.png`;
+    a.click();
+  };
+  if(!(navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== 'undefined')){
+    alert('Bu tarayıcı resmi panoya kopyalayamıyor, görsel indiriliyor.'); indir(); return Promise.resolve(false);
+  }
+  return new Promise(res => canvas.toBlob(res, 'image/png'))
+    .then(blob => navigator.clipboard.write([new ClipboardItem({'image/png': blob})]))
+    .then(() => { bildirimGoster('📋 Görsel kopyalandı. WhatsApp\'ta mesaj kutusuna tıklayıp Ctrl+V ile yapıştır.'); return true; })
+    .catch(err => { alert('Görsel kopyalanamadı (' + err.message + '), indiriliyor.'); indir(); return false; });
+}
+
 function roundRect(ctx, x, y, w, h, r){
   ctx.beginPath();
   ctx.moveTo(x+r, y);

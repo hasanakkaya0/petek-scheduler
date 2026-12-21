@@ -13,14 +13,14 @@
 
   // --- Kaynak: her panel bir sekmeye bagli ---
   const paneller = [...idx.matchAll(/<div class="panel"([^>]*)>\s*<h2>([^<]*)<\/h2>/g)];
-  K('8 panel var (' + paneller.length + ')', paneller.length === 8);
+  K('9 panel var (' + paneller.length + ')', paneller.length === 9);
   K('hicbir panel sekmesiz kalmadi', paneller.every(m => /data-sekme="(cizelge|sayac|ayar)"/.test(m[1])));
   const dagilim = {};
   paneller.forEach(m => { const t = m[1].match(/data-sekme="(\w+)"/)[1]; (dagilim[t] ||= []).push(m[2]); });
   K('Cizelge: Haftalik cizelge + Kapsama kontrolu',
     JSON.stringify(dagilim.cizelge) === JSON.stringify(['📅 Haftalık çizelge', '🔍 Kapsama kontrolü']));
   K('Sayaclar: Borc/Alacak + Yillik izin',
-    JSON.stringify(dagilim.sayac) === JSON.stringify(['⚖ Borç / Alacak Sayacı', '🏖 Yıllık İzin Sayacı']));
+    JSON.stringify(dagilim.sayac) === JSON.stringify(['⚖ Borç / Alacak Sayacı', '🏖 Yıllık İzin Sayacı', '🗓 Aylık saat raporu']));
   K('Ayarlar: Personel, Bolumler, Kurallar, Dukkan saatleri',
     JSON.stringify(dagilim.ayar) === JSON.stringify(['👥 Personel ve yetkiler', '🏷 Bölümler', '📏 Kapsama kuralları', '🕘 Dükkân saatleri']));
   K('uc sekme dugmesi var', (idx.match(/data-sekme-sec="/g) || []).length === 3);

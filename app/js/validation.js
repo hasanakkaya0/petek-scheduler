@@ -223,6 +223,7 @@ function renderValidation(){
   renderCanliDurum();        // 1. panelin altındaki durum kutusu, HER değişiklikte tazelenir
   renderLedger();            // borç/alacak bakiyesini de tazele (async, arka planda)
   renderYillikIzin();        // yıllık izin sayacını da tazele (async, arka planda)
+  if(typeof renderAylikRapor === 'function') renderAylikRapor();   // aylık saat raporu da
 }
 
 /* ---------------------------------------------------------------------

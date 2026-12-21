@@ -514,3 +514,23 @@ button.pyeniden{border-color:var(--teal); color:var(--teal);}
 .info-katla > summary::after{content:' (göster)'; font-weight:400; font-size:11px; color:var(--ink-soft);}
 .info-katla[open] > summary::after{content:' (gizle)';}
 .yn-baslik{font-weight:700; font-size:13.5px; margin:14px 0 4px;}
+
+/* ===== MARKA: logo + geliştiren imzası (Aralık 2026) ===== */
+header.top{align-items:center;}
+.marka{display:flex; align-items:center; gap:14px;}
+.marka-logo{height:56px; width:auto; display:block;}
+.imza{display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:8px;
+  padding-top:6px; border-top:1px solid var(--line, #d8d0c0);}
+.imza-av{width:26px; height:26px; border-radius:50%; background:var(--burgundy); color:#fff;
+  font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;}
+.imza-txt{display:flex; flex-direction:column; line-height:1.1; text-align:left;}
+.imza-txt small{font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft);}
+.imza-txt b{font-size:12.5px;}
+.imza a{color:var(--ink-soft); display:inline-flex; padding:2px;}
+.imza a:hover{color:var(--burgundy);}
+@media print{ .imza{display:none;} }
+.yeni-duzen{margin-top:10px; padding:10px 12px; border:1px dashed var(--burgundy); border-radius:8px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+.yeni-duzen input[type=date]{padding:5px 8px; border-radius:6px; border:1px solid #D6D0C2; font-family:inherit;}
+.yeni-duzen .hint{flex-basis:100%; margin:0;}
+.yeni-duzen[hidden]{display:none;}

@@ -4,18 +4,28 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Petek Çalışma Programı v1.2</title>
-<link rel="stylesheet" href="css/styles.css?v=202612212327">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/styles.css?v=202612212334">
 </head>
 <body>
 <div class="wrap">
 
   <header class="top">
+    <div class="marka">
+    <img class="marka-logo" src="img/petek-logo.png" alt="Petek Kitap &amp; Kırtasiye" />
     <h1>Petek Çalışma Programı <span style="font-size:14px;color:var(--burgundy);font-weight:700;vertical-align:middle;">v1.2</span><small>Haftalık personel planlama</small></h1>
+    </div>
     <div style="text-align:right;">
       <span class="savebadge" id="saveBadge">-</span>
       <div class="ver-satir">
         <button class="yenile-btn" id="btnYenile" title="Sayfayı yeniler ve programın en yeni sürümünü getirir">↻ Yenile</button>
         <div class="ver" id="verBadge"></div>
+      </div>
+      <div class="imza">
+        <span class="imza-av" aria-hidden="true">HA</span>
+        <span class="imza-txt"><small>Geliştiren</small><b>Hasan Akkaya</b></span>
+        <a href="https://github.com/hasanakkaya0" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+        <a href="https://www.linkedin.com/in/hasanakkaya0" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a>
       </div>
     </div>
   </header>
@@ -36,6 +46,7 @@
       <button class="tool" id="btnLock">🔒 Haftayı kilitle</button>
       <button class="tool" id="btnGenerate" style="border-color:var(--burgundy); color:var(--burgundy); font-weight:700;">✨ Haftayı otomatik oluştur</button>
       <button class="tool" id="btnPng">🖼 Görsel indir</button>
+      <button class="tool" id="btnPngKopyala" title="Görseli panoya kopyalar, WhatsApp'ta Ctrl+V ile yapıştırılır">📋 Görseli kopyala</button>
       <div class="menu-sarmal">
         <button class="tool" id="btnDahaFazla" aria-haspopup="true" aria-expanded="false" title="Yedek, geri yükleme ve diğer işlemler">⋯ Daha fazla</button>
         <div class="menu-kutu" id="dahaFazlaMenu" hidden>
@@ -146,6 +157,21 @@
     <div style="overflow-x:auto;"><table class="grid" id="yillikIzinTable"></table></div>
   </div>
 
+  <div class="panel" data-sekme="sayac">
+    <h2>🗓 Aylık saat raporu</h2>
+    <div class="hint" style="margin-top:0; margin-bottom:10px;">
+      Seçtiğin ayda her personelin kaç gün ve kaç saat çalıştığını, Pazar ve kapanış sayısını,
+      izin günlerini gösterir. Çizelgedeki saatlerden hesaplanır, elle saymana gerek kalmaz.
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+      <label for="aylikRaporAy" style="font-size:12px; font-weight:600; color:var(--ink-soft);">Ay:</label>
+      <input type="month" id="aylikRaporAy" style="padding:6px 9px; border-radius:6px; border:1px solid #D6D0C2; font-size:13px; font-family:inherit;" />
+      <button class="tool" id="aylikRaporIndir" title="Tabloyu Excel'de açılan bir dosya olarak indirir">📥 Excel'e indir</button>
+      <span id="aylikRaporOzet" style="font-size:11.5px; color:var(--ink-soft);"></span>
+    </div>
+    <div style="overflow-x:auto;"><table class="grid" id="aylikRaporTable"></table></div>
+  </div>
+
   <div class="panel" data-sekme="ayar">
     <h2>🕘 Dükkân saatleri</h2>
     <div class="hint" style="margin-top:0; margin-bottom:10px;">
@@ -156,6 +182,13 @@
     </div>
     <div id="shopHoursBox"></div>
     <button class="tool" id="btnAddShopHours" style="margin-top:12px; border-color:var(--burgundy); color:var(--burgundy); font-weight:700;">+ Yeni düzen ekle</button>
+    <div class="yeni-duzen" id="yeniDuzenKutu" hidden>
+      <label for="yeniDuzenTarih">Yeni düzen hangi tarihten itibaren geçerli?</label>
+      <input type="date" id="yeniDuzenTarih" />
+      <button class="tool" id="yeniDuzenTamam">Ekle</button>
+      <button class="tool" id="yeniDuzenVazgec">Vazgeç</button>
+      <div class="hint">Saatleri ekledikten sonra yeni düzenin satırından değiştirirsin. Öncesindeki haftalar eski düzenle kalır.</div>
+    </div>
   </div>
 
   <footer class="note">
@@ -546,58 +579,59 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js?v=202612212327"></script>
+<script src="js/firebase-config.js?v=202612212334"></script>
 
 <!-- Yardımcı fonksiyonlar (tarih/saat hesapları), ana koddan ÖNCE yüklenmeli -->
-<script src="js/utils.js?v=202612212327"></script>
+<script src="js/utils.js?v=202612212334"></script>
 
 <!-- Dükkân saatleri paneli (8 numaralı panel) -->
-<script src="js/shop-hours.js?v=202612212327"></script>
+<script src="js/shop-hours.js?v=202612212334"></script>
 
 <!-- Veri kaydetme / yükleme -->
-<script src="js/storage.js?v=202612212327"></script>
+<script src="js/storage.js?v=202612212334"></script>
 
 <!-- Bulut senkronu (Firebase): store buna yönlenir -->
-<script src="js/bulut.js?v=202612212327"></script>
+<script src="js/bulut.js?v=202612212334"></script>
 
 <!-- Birlikte çalışma: "başka bilgisayarda da bu hafta açık" uyarısı -->
-<script src="js/oto-kopya.js?v=202612212327"></script>
-<script src="js/surum-kontrol.js?v=202612212327"></script>
-<script src="js/birlikte.js?v=202612212327"></script>
+<script src="js/oto-kopya.js?v=202612212334"></script>
+<script src="js/surum-kontrol.js?v=202612212334"></script>
+<script src="js/birlikte.js?v=202612212334"></script>
 
 <!-- Örnek veri (yalnızca ?deneme modunda düğmeyle) -->
-<script src="js/ornek-veri.js?v=202612212327"></script>
+<script src="js/ornek-veri.js?v=202612212334"></script>
 
 <!-- Sekmeler (Çizelge / Sayaçlar / Ayarlar) -->
-<script src="js/sekmeler.js?v=202612212327"></script>
+<script src="js/sekmeler.js?v=202612212334"></script>
 
 <!-- Görsel indirme (PNG) -->
-<script src="js/export-png.js?v=202612212327"></script>
+<script src="js/export-png.js?v=202612212334"></script>
 
 <!-- Borç / Alacak Sayacı (6 numaralı panel) -->
-<script src="js/ledger.js?v=202612212327"></script>
+<script src="js/ledger.js?v=202612212334"></script>
 
 <!-- Yıllık İzin Sayacı (7 numaralı panel) -->
-<script src="js/yillik-izin.js?v=202612212327"></script>
+<script src="js/yillik-izin.js?v=202612212334"></script>
+<script src="js/aylik-rapor.js?v=202612212334"></script>
 
 <!-- Otomatik haftalık liste oluşturucu ("Haftayı otomatik oluştur" butonu) -->
-<script src="js/generator.js?v=202612212327"></script>
+<script src="js/generator.js?v=202612212334"></script>
 
 <!-- Ayar panelleri: Personel (3) / Bölümler (4) / Kapsama kuralları (5) -->
-<script src="js/settings-panels.js?v=202612212327"></script>
-<script src="js/yenilikler.js?v=202612212327"></script>
+<script src="js/settings-panels.js?v=202612212334"></script>
+<script src="js/yenilikler.js?v=202612212334"></script>
 
 <!-- Kişileri birleştir / yeniden işe al -->
-<script src="js/kisi-birlestir.js?v=202612212327"></script>
+<script src="js/kisi-birlestir.js?v=202612212334"></script>
 
 <!-- Ekran çizimi: üst gezinme + haftalık çizelge tablosu -->
-<script src="js/render.js?v=202612212327"></script>
+<script src="js/render.js?v=202612212334"></script>
 
 <!-- Düzenleme pencereleri: tek hücre + haftalık şablon -->
-<script src="js/modals.js?v=202612212327"></script>
+<script src="js/modals.js?v=202612212334"></script>
 
 <!-- Kapsama doğrulama ve öneriler (2 numaralı panel) -->
-<script src="js/validation.js?v=202612212327"></script>
+<script src="js/validation.js?v=202612212334"></script>
 
 <script>
 /* ---------------------------------------------------------------------
@@ -991,6 +1025,9 @@ yenileIzininiTemizle();
 
 document.getElementById('btnPng').addEventListener('click', () => {
   try{ exportPng(); }catch(err){ alert('Görsel oluşturulamadı: ' + err.message); }
+});
+document.getElementById('btnPngKopyala').addEventListener('click', () => {
+  try{ exportPng('kopyala'); }catch(err){ alert('Görsel oluşturulamadı: ' + err.message); }
 });
 
 /* ---------------------------------------------------------------------
