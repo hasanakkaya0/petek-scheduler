@@ -44,6 +44,21 @@
   const f = bul(P9);
   K('9 saatci: 57 saat -> +4 fazla, tek not', f && f.fark === 4 && f.toplam === 57 && kotaNotu(P9).length === 1);
 
+  // 4b) Borc/Alacak sayaci ayni Pazar telafisi kuralini kullanir
+  const sayac = p => Math.round((autoDiffForStoredWeek(weekData, currentMonday)[p.name] || 0) * 10) / 10;
+  yaz(P9, [['09:00','20:00'],['09:00','16:00'],['09:00','18:00'],['09:00','18:00'],['09:00','17:00'],null,['11:00','20:00']]);
+  K('Borc/Alacak: elle yazilmis 53 saat (Pazar calisti) = 0, borclu yazilmaz', sayac(P9) === 0);
+  yaz(P9, [['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],null,['11:00','20:00']]);
+  K('Borc/Alacak: 54 saat (Pazar telafisi yapilmamis) = +1', sayac(P9) === 1);
+  yaz(P9, [['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],null]);
+  K('Borc/Alacak: Pazar calismayan 54 saat = 0 (telafi yok)', sayac(P9) === 0);
+  yaz(P10, [['09:00','20:00'],['09:00','18:00'],['09:00','20:00'],['10:00','19:00'],['09:00','19:00'],null,['11:00','20:00']]);
+  K('Borc/Alacak: 10 saatci tam Pazar (11-20) 59 saat = 0 (cift sayilmaz)', sayac(P10) === 0);
+  const k1 = keys[1];   // Sali: jeneratorun Pazar telafisi icin kistigi gun (8 saat, isaretli)
+  yaz(P9, [['09:00','18:00'],null,['09:00','18:00'],['09:00','18:00'],['09:00','18:00'],null,['11:00','20:00']]);
+  weekData.days[k1].assignments[P9.name] = {leave:'NONE', start:'09:00', end:'17:00', zone:P9.primary[0], sundayComp:true};
+  K('Borc/Alacak: otomatik olusturulan (telafi isaretli) hafta eskisi gibi 0', sayac(P9) === 0);
+
   // 5) Erken gelis
   const eskiE = P10.erkenGelis;
   P10.erkenGelis = '08:30';

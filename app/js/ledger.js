@@ -34,6 +34,11 @@ function autoDiffForStoredWeek(wd, monday){
   const diffs = {};
   ROSTER.forEach(p => { if(p.hours) diffs[p.name] = 0; });
   if(!wd || !wd.days) return diffs;
+  // Pazar telafisi elle yazılmış haftada: jeneratör kısıntıya "sundayComp" işareti koyar,
+  // patron elle yazınca işaret olmaz. Pazar çalışan, Pazar'ı dükkan saatinden kısa olduğu
+  // için zaten nötr sayılmamış ve haftasında işaret olmayan kişinin 1 saat eksiği normaldir
+  // (10 saatçi 59, 9 saatçi 53). Aynı kural: validation.js haftalikSaatFarklari.
+  const pazar = {};   // ad -> {calisti, notr, isaret}
   for(let i=0;i<7;i++){
     const dObj = addDays(monday, i);
     const key = fmtDate(dObj);
@@ -48,13 +53,19 @@ function autoDiffForStoredWeek(wd, monday){
       // eksilir), "borç alıp izin kullandı" demek, sonra fazla mesaiyle kapanır.
       if(a && a.leave === 'BORC'){ diffs[p.name] -= p.hours; return; }
       if(!isWorking(a)) return;
-      if(a.sundayComp) return;   // Pazar telafisi kaynaklı kısıntı, nötr
+      const pz = pazar[p.name] || (pazar[p.name] = {calisti:false, notr:false, isaret:false});
+      if(i === 6) pz.calisti = true;
+      if(a.sundayComp){ pz.isaret = true; return; }   // Pazar telafisi kaynaklı kısıntı, nötr
       const dur = (toMin(a.end) - toMin(a.start)) / 60;
       const coversWholeDay = toMin(a.start) <= toMin(oh.open) && toMin(a.end) >= toMin(oh.close);
-      if(coversWholeDay && spanH < p.hours) return;   // dükkan saatinden kaynaklı kısa gün (ör. Pazar), nötr
+      if(coversWholeDay && spanH < p.hours){ if(i === 6) pz.notr = true; return; }   // dükkan saatinden kaynaklı kısa gün (ör. Pazar), nötr
       diffs[p.name] += (dur - p.hours);
     });
   }
+  if(sundayComp) Object.keys(pazar).forEach(ad => {
+    const pz = pazar[ad];
+    if(pz.calisti && !pz.notr && !pz.isaret) diffs[ad] += 1;
+  });
   return diffs;
 }
 

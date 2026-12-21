@@ -9,7 +9,7 @@
    ayarlandığı açılışta veriden (PEOPLE) okunur.
 ===================================================================== */
 const Yenilikler = (function(){
-  const YENILIK_KIMLIK = '2026-12-haftalik-saat-erken-gelis';   // degisince herkese bir kez daha cikar
+  const YENILIK_KIMLIK = '2026-12-haftalik-saat-borc-pazar';   // degisince herkese bir kez daha cikar
   const ANAHTAR = 'petek-yenilik-goruldu';
   const GUN = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
   const api = {};
@@ -46,6 +46,9 @@ const Yenilikler = (function(){
           <i>Hafta içi açılışta erken gelir</i> alanına saati yaz (ör. 08:30). Otomatik liste o kişinin
           Pazartesi-Cuma açılış vardiyasını bu saatte başlatır, günlük saati değişmez.
           ${erkenler.length ? `<span class="yn-soluk">Şu an ayarlı: ${erkenler.join(', ')}</span>` : ''}</li>
+        <li><b>Borç/Alacak sayacı düzeltildi.</b> Elle yazılan haftalarda Pazar çalışan kişi, doğru saati
+          (10 saatçi 59, 9 saatçi 53) çalışsa bile "1 saat borçlu" yazılıyordu. Artık Pazar telafisi sayılıyor.
+          Bu yüzden geçmiş haftalar yeniden hesaplandı, Pazar çalışanların bakiyesi biraz arttı.</li>
         <li><b>Ayarlar tamamlandı.</b> Günlük saati boş kalan kişilerin saatleri girildi. Pazar günü sık
           çalıştıkları bölümler de yedek yetki olarak eklendi, o yüzden Pazar uyarıları azalır.</li>
       </ol>
