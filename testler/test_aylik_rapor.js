@@ -74,8 +74,8 @@
     html.includes('src="img/petek-logo.png"') && html.includes('rel="icon"') && /Geliştiren<\/small><b>Hasan Akkaya/.test(html)
     && fs.existsSync(process.env.APPDIR + '/img/petek-logo.png') && fs.existsSync(process.env.APPDIR + '/img/favicon.png'));
 
-  const rnd = fs.readFileSync(process.env.APPDIR + '/js/render.js', 'utf8');
-  K('Izin hucresi cizgili: PNG + uygulama', /izinZeminiCiz\(ctx, colX\(i\), rowTop/.test(png) && /izin-hucre/.test(rnd) && /🌴 İzinli/.test(png));
+  K('Izin hucresi eski sade hal + emoji (cizgili zemin yok)', /'🌴 İzinli', '#5B5449'/.test(png) && !/izinZeminiCiz/.test(png)
+    && !/izin-hucre/.test(fs.readFileSync(process.env.APPDIR + '/js/render.js', 'utf8')));
 
   console.log('=== AYLIK RAPOR + YENI DUZEN + KOPYALA + LOGO TESTI ===');
   gec.forEach(x=>console.log('  [GECTI] '+x));

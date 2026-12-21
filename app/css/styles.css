@@ -535,5 +535,3 @@ header.top{align-items:center;}
 .yeni-duzen .hint{flex-basis:100%; margin:0;}
 .yeni-duzen[hidden]{display:none;}
 
-/* İzin hücresi: çapraz çizgili zemin, çalışanların arasında hemen seçilsin (PNG ile aynı) */
-#gridTable td.cell.izin-hucre{background:repeating-linear-gradient(135deg, #EEE9DD 0 7px, #E2DBCB 7px 11px);}
