@@ -17,7 +17,7 @@
       if(k==='fillText') return (s,x,y) => yazilar.push({s:String(s), x, y, w:olc(suFont,s), hiza:suHiza});
       if(k==='font') return suFont;
       if(k==='textAlign') return suHiza;
-      if(['scale','fillRect','beginPath','moveTo','lineTo','stroke','fill','arcTo','closePath','arc'].includes(k)) return ()=>{};
+      if(['scale','fillRect','beginPath','moveTo','lineTo','stroke','fill','arcTo','closePath','arc','save','restore','rect','clip'].includes(k)) return ()=>{};
       return undefined;
     },
     set(t,k,v){ if(k==='font') suFont=v; if(k==='textAlign') suHiza=v; return true; }

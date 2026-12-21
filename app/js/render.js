@@ -175,7 +175,8 @@ function renderGrid(){
       const a = weekData.days[key].assignments[p.name];
       // Dolu hücreler sürüklenebilir (boş hücreyi sürüklemenin anlamı yok)
       const dolu = a && (isWorking(a) || a.leave !== 'NONE');
-      return `<td class="cell" data-date="${key}" data-name="${p.name}"${dolu ? ' draggable="true"' : ''}>${cellContent(a)}</td>`;
+      const izinde = a && (a.leave === 'IZINLI' || a.leave === 'YILLIK' || a.leave === 'BORC');
+      return `<td class="cell${izinde ? ' izin-hucre' : ''}" data-date="${key}" data-name="${p.name}"${dolu ? ' draggable="true"' : ''}>${cellContent(a)}</td>`;
     }).join('');
     // Akşam sorumlusu: ESKİ görünüm geri alındı (26 Ekim), "sade" hâli birbirinden ayrışmıyordu.
     const supCell = `<td class="supcell">

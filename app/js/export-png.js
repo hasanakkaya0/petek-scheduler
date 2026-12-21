@@ -170,6 +170,8 @@ function exportPng(mod){
     emps.forEach((p,i) => {
       const a = weekData.days[key].assignments[p.name];
       const cx = colX(i) + empColW/2;
+      // İzin hücresi çapraz çizgili zemin alır: çalışanlar arasında "burada kimse yok" diye hemen seçilsin
+      if(a.leave === 'IZINLI' || a.leave === 'YILLIK' || a.leave === 'BORC') izinZeminiCiz(ctx, colX(i), rowTop, empColW, rh);
       if(a.leave === 'IZINLI'){
         drawPill(ctx, colX(i)+empColW/2, midY, '🌴 İzinli', '#5B5449', '#fff');
       } else if(a.leave === 'YILLIK'){
@@ -272,6 +274,16 @@ function roundRect(ctx, x, y, w, h, r){
   ctx.arcTo(x, y+h, x, y, r);
   ctx.arcTo(x, y, x+w, y, r);
   ctx.closePath();
+}
+function izinZeminiCiz(ctx, x, y, w, h){
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip();
+  ctx.fillStyle = '#EEE9DD'; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#DCD4C3'; ctx.lineWidth = 5;
+  for(let k = -h; k < w + h; k += 14){
+    ctx.beginPath(); ctx.moveTo(x + k, y + h); ctx.lineTo(x + k + h, y); ctx.stroke();
+  }
+  ctx.restore();
 }
 function drawPill(ctx, cx, cy, text, bg, fg){
   ctx.font = '700 14px system-ui, sans-serif';

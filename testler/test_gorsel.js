@@ -8,7 +8,7 @@
       if(k === 'measureText') return (s) => ({ width: String(s).length * 7 });
       if(k === 'fillText') return (s) => { cagri++; yazilar.push(String(s)); };
       if(k === 'canvas') return {};
-      if(typeof k === 'string' && ['scale','fillRect','beginPath','moveTo','lineTo','stroke','fill','arcTo','closePath','save','restore'].includes(k))
+      if(typeof k === 'string' && ['scale','fillRect','beginPath','moveTo','lineTo','stroke','fill','arcTo','closePath','save','restore','rect','clip'].includes(k))
         return () => { cagri++; };
       return undefined;
     },
