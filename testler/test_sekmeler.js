@@ -18,11 +18,11 @@
   const dagilim = {};
   paneller.forEach(m => { const t = m[1].match(/data-sekme="(\w+)"/)[1]; (dagilim[t] ||= []).push(m[2]); });
   K('Cizelge: Haftalik cizelge + Kapsama kontrolu',
-    JSON.stringify(dagilim.cizelge) === JSON.stringify(['Haftalık çizelge', 'Kapsama kontrolü']));
+    JSON.stringify(dagilim.cizelge) === JSON.stringify(['📅 Haftalık çizelge', '🔍 Kapsama kontrolü']));
   K('Sayaclar: Borc/Alacak + Yillik izin',
-    JSON.stringify(dagilim.sayac) === JSON.stringify(['Borç / Alacak Sayacı', 'Yıllık İzin Sayacı']));
+    JSON.stringify(dagilim.sayac) === JSON.stringify(['⚖ Borç / Alacak Sayacı', '🏖 Yıllık İzin Sayacı']));
   K('Ayarlar: Personel, Bolumler, Kurallar, Dukkan saatleri',
-    JSON.stringify(dagilim.ayar) === JSON.stringify(['Personel ve yetkiler', 'Bölümler', 'Kapsama kuralları', 'Dükkân saatleri']));
+    JSON.stringify(dagilim.ayar) === JSON.stringify(['👥 Personel ve yetkiler', '🏷 Bölümler', '📏 Kapsama kuralları', '🕘 Dükkân saatleri']));
   K('uc sekme dugmesi var', (idx.match(/data-sekme-sec="/g) || []).length === 3);
   K('bolum renk cubugu Cizelge sekmesinde', /id="spineLegend" data-sekme="cizelge"/.test(idx));
   K('panel basliklarinda eski numara rozeti kalmadi', !/<h2><span class="n">/.test(idx));

@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Petek Çalışma Programı v1.2</title>
-<link rel="stylesheet" href="css/styles.css?v=202612212318">
+<link rel="stylesheet" href="css/styles.css?v=202612212327">
 </head>
 <body>
 <div class="wrap">
@@ -62,7 +62,7 @@
   <div class="spine-legend" id="spineLegend" data-sekme="cizelge"></div>
 
   <div class="panel" data-sekme="cizelge">
-    <h2>Haftalık çizelge</h2>
+    <h2>📅 Haftalık çizelge</h2>
     <div style="overflow-x:auto;">
       <table class="grid" id="gridTable"></table>
     </div>
@@ -71,7 +71,7 @@
   </div>
 
   <div class="panel" data-sekme="cizelge">
-    <h2>Kapsama kontrolü</h2>
+    <h2>🔍 Kapsama kontrolü</h2>
     <div class="daytabs" id="dayTabs"></div>
     <div class="rule-list" id="ruleList"></div>
     <div class="timeline" id="timeline"></div>
@@ -82,7 +82,7 @@
   </div>
 
   <div class="panel" data-sekme="ayar">
-    <h2>Personel ve yetkiler</h2>
+    <h2>👥 Personel ve yetkiler</h2>
     <div class="hint" style="margin-top:0; margin-bottom:10px;">
       Buradan personel ekleyip çıkarabilir, kimin hangi bölüme bakabildiğini, saatlerini ve akşam
       sorumlusu yetkisini değiştirebilirsin. Otomatik liste doğrudan bu ayarlara göre çalışır,
@@ -95,7 +95,7 @@
   </div>
 
   <div class="panel" data-sekme="ayar">
-    <h2>Bölümler</h2>
+    <h2>🏷 Bölümler</h2>
     <div class="hint" style="margin-top:0; margin-bottom:10px;">
       Dükkândaki reyon/görev listesi. Yeni bölüm açılırsa buradan eklenir; rengi çizelgede ve
       indirilen görselde kullanılır.
@@ -105,7 +105,7 @@
   </div>
 
   <div class="panel" data-sekme="ayar">
-    <h2>Kapsama kuralları</h2>
+    <h2>📏 Kapsama kuralları</h2>
     <div class="hint" style="margin-top:0; margin-bottom:10px;">
       "Hangi bölümde aynı anda en az/en fazla kaç kişi olmalı" kuralları. Otomatik liste ve
       doğrulama doğrudan bunlara göre çalışır.
@@ -115,7 +115,7 @@
   </div>
 
   <div class="panel" data-sekme="sayac">
-    <h2>Borç / Alacak Sayacı</h2>
+    <h2>⚖ Borç / Alacak Sayacı</h2>
     <div class="hint" style="margin-top:0; margin-bottom:10px;">
       Her personelin normalin üstünde/altında çalıştığı saatler burada otomatik birikir.
       <b>Pozitif (+)</b> bakiye şirketin personele borçlu olduğu saat, <b>negatif (−)</b> bakiye
@@ -131,7 +131,7 @@
   </div>
 
   <div class="panel" data-sekme="sayac">
-    <h2>Yıllık İzin Sayacı</h2>
+    <h2>🏖 Yıllık İzin Sayacı</h2>
     <div class="hint" style="margin-top:0; margin-bottom:10px;">
       Her personelin bir takvim yılında (1 Ocak – 31 Aralık) kaç gün
       <b>yıllık izin</b> kullandığını gösterir. Çizelgede "Y. İzin" olarak
@@ -147,7 +147,7 @@
   </div>
 
   <div class="panel" data-sekme="ayar">
-    <h2>Dükkân saatleri</h2>
+    <h2>🕘 Dükkân saatleri</h2>
     <div class="hint" style="margin-top:0; margin-bottom:10px;">
       Her gün için açılış ve kapanış saati. Çizelge, kapsama kontrolü, otomatik oluşturma ve
       görsel bu saatlere göre çalışır. Dükkânın çalışma düzeni değişirse <b>yeni bir düzen ekle</b>
@@ -198,9 +198,9 @@
       <label>Durum</label>
       <select id="fLeave">
         <option value="NONE">Çalışıyor</option>
-        <option value="IZINLI">İzinli (haftalık)</option>
-        <option value="YILLIK">Y. İzin (yıllık)</option>
-        <option value="BORC">Borç izni (saatleri borca yazılır)</option>
+        <option value="IZINLI">🌴 İzinli (haftalık)</option>
+        <option value="YILLIK">🏖 Y. İzin (yıllık)</option>
+        <option value="BORC">⏳ Borç izni (saatleri borca yazılır)</option>
       </select>
     </div>
 
@@ -546,58 +546,58 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js?v=202612212318"></script>
+<script src="js/firebase-config.js?v=202612212327"></script>
 
 <!-- Yardımcı fonksiyonlar (tarih/saat hesapları), ana koddan ÖNCE yüklenmeli -->
-<script src="js/utils.js?v=202612212318"></script>
+<script src="js/utils.js?v=202612212327"></script>
 
 <!-- Dükkân saatleri paneli (8 numaralı panel) -->
-<script src="js/shop-hours.js?v=202612212318"></script>
+<script src="js/shop-hours.js?v=202612212327"></script>
 
 <!-- Veri kaydetme / yükleme -->
-<script src="js/storage.js?v=202612212318"></script>
+<script src="js/storage.js?v=202612212327"></script>
 
 <!-- Bulut senkronu (Firebase): store buna yönlenir -->
-<script src="js/bulut.js?v=202612212318"></script>
+<script src="js/bulut.js?v=202612212327"></script>
 
 <!-- Birlikte çalışma: "başka bilgisayarda da bu hafta açık" uyarısı -->
-<script src="js/oto-kopya.js?v=202612212318"></script>
-<script src="js/surum-kontrol.js?v=202612212318"></script>
-<script src="js/birlikte.js?v=202612212318"></script>
+<script src="js/oto-kopya.js?v=202612212327"></script>
+<script src="js/surum-kontrol.js?v=202612212327"></script>
+<script src="js/birlikte.js?v=202612212327"></script>
 
 <!-- Örnek veri (yalnızca ?deneme modunda düğmeyle) -->
-<script src="js/ornek-veri.js?v=202612212318"></script>
+<script src="js/ornek-veri.js?v=202612212327"></script>
 
 <!-- Sekmeler (Çizelge / Sayaçlar / Ayarlar) -->
-<script src="js/sekmeler.js?v=202612212318"></script>
+<script src="js/sekmeler.js?v=202612212327"></script>
 
 <!-- Görsel indirme (PNG) -->
-<script src="js/export-png.js?v=202612212318"></script>
+<script src="js/export-png.js?v=202612212327"></script>
 
 <!-- Borç / Alacak Sayacı (6 numaralı panel) -->
-<script src="js/ledger.js?v=202612212318"></script>
+<script src="js/ledger.js?v=202612212327"></script>
 
 <!-- Yıllık İzin Sayacı (7 numaralı panel) -->
-<script src="js/yillik-izin.js?v=202612212318"></script>
+<script src="js/yillik-izin.js?v=202612212327"></script>
 
 <!-- Otomatik haftalık liste oluşturucu ("Haftayı otomatik oluştur" butonu) -->
-<script src="js/generator.js?v=202612212318"></script>
+<script src="js/generator.js?v=202612212327"></script>
 
 <!-- Ayar panelleri: Personel (3) / Bölümler (4) / Kapsama kuralları (5) -->
-<script src="js/settings-panels.js?v=202612212318"></script>
-<script src="js/yenilikler.js?v=202612212318"></script>
+<script src="js/settings-panels.js?v=202612212327"></script>
+<script src="js/yenilikler.js?v=202612212327"></script>
 
 <!-- Kişileri birleştir / yeniden işe al -->
-<script src="js/kisi-birlestir.js?v=202612212318"></script>
+<script src="js/kisi-birlestir.js?v=202612212327"></script>
 
 <!-- Ekran çizimi: üst gezinme + haftalık çizelge tablosu -->
-<script src="js/render.js?v=202612212318"></script>
+<script src="js/render.js?v=202612212327"></script>
 
 <!-- Düzenleme pencereleri: tek hücre + haftalık şablon -->
-<script src="js/modals.js?v=202612212318"></script>
+<script src="js/modals.js?v=202612212327"></script>
 
 <!-- Kapsama doğrulama ve öneriler (2 numaralı panel) -->
-<script src="js/validation.js?v=202612212318"></script>
+<script src="js/validation.js?v=202612212327"></script>
 
 <script>
 /* ---------------------------------------------------------------------

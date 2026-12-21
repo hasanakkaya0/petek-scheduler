@@ -73,7 +73,7 @@
   const calisan = cellContent({leave: 'NONE', start: '09:00', end: '19:00', zone: 'KASA'});
   const izinli = cellContent({leave: 'IZINLI', start: null, end: null, zone: null});
   K('hucre: bolum seridi sabit yukseklikli yuvada (zslot) ve saat ALTINDA', /^<div class="zslot"><span class="chip"[^>]*>[^<]+<\/span><\/div><span class="timelabel">09:00–19:00/.test(calisan));
-  K('hucre: izin kutusu da ayni yuvada (hizali)', /^<div class="zslot"><span class="chip leave">İzinli<\/span>/.test(izinli));
+  K('hucre: izin kutusu da ayni yuvada (hizali)', /^<div class="zslot"><span class="chip leave">🌴 İzinli<\/span>/.test(izinli));
   const duzen = css.slice(css.indexOf('HÜCRE DÜZENİ (26 Ekim 2026)'));
   K('css: hucre ortalama kurali tablonun "sola yasla" kuralini EZECEK guclukte (#gridTable td.cell)', /#gridTable td\.cell\{text-align:center/.test(duzen));
   K('css: serit tam genislik (width:100%) ve ortali', /\.zslot \.chip\{[^}]*display:block[^}]*width:100%[^}]*text-align:center/.test(duzen));

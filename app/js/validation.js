@@ -464,12 +464,12 @@ function renderCanliDurum(){
     rozet.push(`<span class="sumchip">hafta henüz boş</span>`);
   } else {
     rozet.push(sorunlar.length
-      ? `<span class="sumchip bad">${sorunlar.length} sorun</span>`
-      : `<span class="sumchip ok">sorun yok</span>`);
+      ? `<span class="sumchip bad">🔴 ${sorunlar.length} sorun</span>`
+      : `<span class="sumchip ok">✅ sorun yok</span>`);
     if(bosGunler.length) rozet.push(`<span class="sumchip">${bosGunler.length} gün henüz boş</span>`);
   }
   if(sabit) rozet.push(`<span class="sumchip warn">${sabit} sabit 📌</span>`);
-  if(notlar.length) rozet.push(`<span class="sumchip">${notlar.length} not</span>`);
+  if(notlar.length) rozet.push(`<span class="sumchip">ℹ ${notlar.length} not</span>`);
 
   let html = `<div class="g-head">Bu haftanın durumu `
     + `<span style="font-weight:400; font-size:11px; color:var(--ink-soft)">(canlı, her değişiklikte güncellenir)</span></div>`

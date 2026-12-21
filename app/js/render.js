@@ -274,9 +274,9 @@ function cellContent(a){
   // 📌 işareti HER ZAMAN görünür (kilitli haftada da): elle değiştirilen hücreyi görmenin tek yolu bu.
   // (26 Ekim'de kilitli haftada gizlenmişti; kullanıcı itiraz etti, geri alındı.)
   const pin = a.manual ? `<span class="pinmark" title="sabit, otomatik oluşturma değiştirmez">📌</span>` : '';
-  if(a.leave === 'IZINLI') return `<div class="zslot"><span class="chip leave">İzinli</span>${pin}</div>`;
-  if(a.leave === 'YILLIK') return `<div class="zslot"><span class="chip leaveY">Y. İzin</span>${pin}</div>`;
-  if(a.leave === 'BORC') return `<div class="zslot"><span class="chip leaveB">Borç</span>${pin}</div>`;
+  if(a.leave === 'IZINLI') return `<div class="zslot"><span class="chip leave">🌴 İzinli</span>${pin}</div>`;
+  if(a.leave === 'YILLIK') return `<div class="zslot"><span class="chip leaveY">🏖 Y. İzin</span>${pin}</div>`;
+  if(a.leave === 'BORC') return `<div class="zslot"><span class="chip leaveB">⏳ Borç</span>${pin}</div>`;
   if(!a.start || !a.end) return `<span class="empty-cell">atanmamış</span>`;
   const z = a.zone ? ZONE_MAP[a.zone] : null;
   const chip = z ? `<span class="chip" style="background:${z.color}">${z.label}</span>` : '';
@@ -406,7 +406,7 @@ function vardiyaKopyala(kaynak, hedef){
 
   const gunAdi = ds => DAY_NAMES[(new Date(ds + 'T00:00').getDay() + 6) % 7];
   const ne = isWorking(yeni) ? `${yeni.start}–${yeni.end}`
-    : (yeni.leave === 'YILLIK' ? 'Y. İzin' : yeni.leave === 'BORC' ? 'Borç izni' : 'İzinli');
+    : (yeni.leave === 'YILLIK' ? '🏖 Y. İzin' : yeni.leave === 'BORC' ? '⏳ Borç izni' : '🌴 İzinli');
   bildirimGoster(
     `${kaynak.name.split(' ')[0]} ${gunAdi(kaynak.dateStr)} (${ne}) → ` +
     `${hedef.name.split(' ')[0]} ${gunAdi(hedef.dateStr)}` +

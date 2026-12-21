@@ -68,6 +68,8 @@ const Yenilikler = (function(){
       ${liste}
       <div class="yn-baslik">Görünümde küçük düzenlemeler</div>
       <ul class="yn-adim">
+        <li>İzinler ve durum kutuları simgeli: 🌴 İzinli, 🏖 Yıllık izin, ⏳ Borç, 🔴 sorun, ✅ sorun yok.
+          Bölüm başlıklarında da simge var. PNG çıktısında da aynısı görünür.</li>
         <li>Çizelgede <b>Cumartesi ve Pazar</b> satırları hafif bir renkle ayrışıyor.</li>
         <li>"Bu haftanın durumu" kutusunda <b>Haftalık fazla mesai</b> listesi kapalı geliyor; görmek için başlığa tıkla.
           Sorunlar ve eksik saatler eskisi gibi açık.</li>
