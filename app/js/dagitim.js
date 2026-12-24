@@ -73,10 +73,10 @@ function haftayiDagit(ctx){
       // (patronun elle yaptığı pazarlar böyle). Yalnız o bölüm kişinin görevleri arasındaysa.
       const pazarYeri = {MUHASEBE: 'KASA', DEPO: 'DERS_KITAPLARI'}[p.primary[0]];
       const ana = (dObj.getDay() === 0 && pazarYeri && canCover(p, pazarYeri)) ? pazarYeri : anaBolge(p);
-      kisiler.push({p, ana, sec: sec.map(s => ({start: toMin(s.start), end: toMin(s.end)}))});
+      kisiler.push({p, ana, pazarDepocu: ana === 'DERS_KITAPLARI' && p.primary[0] === 'DEPO', sec: sec.map(s => ({start: toMin(s.start), end: toMin(s.end)}))});
     });
     gunler.push({i, dObj, key, oM, cM, n, kisiler, sabit, bellek: new Map(),
-      uzun: cM - oM > 600, pazar: dObj.getDay() === 0, haftaIci: dObj.getDay() >= 1 && dObj.getDay() <= 5});
+      uzun: cM - oM > 600, pazar: dObj.getDay() === 0});
   }
 
   // --- Bir günün geçişlerini kur ve puanla (secim: her kişinin seçtiği vardiya) ---
@@ -120,9 +120,7 @@ function haftayiDagit(ctx){
             let bas = -1;
             for(let t = s; t <= son; t++){
               const kn = t < son && q.yer[t] != null ? kuralNo[q.yer[t]] : null;
-              // Patronun kuralı: sevkiyatçı hafta içi fotokopiye yalnız akşam (17:00'den sonra) geçer, hafta sonu serbest
-              const yasak = zone === 'FOTOKOPI' && q.x.ana === 'SEVKIYAT' && g.haftaIci && dk(t) < 1020;
-              const uygun = t < son && !yasak && q.yer[t] === q.x.ana && kn !== rn
+              const uygun = t < son && q.yer[t] === q.x.ana && kn !== rn
                 && (kn == null || !gecerli[kn][t] || say[kn][t] > kurallar[kn].min);
               if(uygun){ if(bas < 0) bas = t; continue; }
               if(bas < 0) continue;
@@ -149,6 +147,13 @@ function haftayiDagit(ctx){
       }
       q.odunc += en.sure; q.gecis++; ceza += en.bedel;
     }
+
+    // Pazar depocusu: o çalışırken ders kitaplarında hep başka biri varsa kendi işinde kalır
+    k.forEach(q => {
+      const kn = kuralNo[q.x.ana];
+      if(!q.x.pazarDepocu || kn == null || q.yer.some((z, s) => z != null && (z !== q.x.ana || say[kn][s] < 2 || say[kn][s] <= kurallar[kn].min))) return;
+      q.yer.forEach((z, s) => { if(z != null){ q.yer[s] = 'DEPO'; say[kn][s]--; } });
+    });
 
     // İkinci ana görev: kendi bölümünde fazlalıksa kuralsız öteki işine bakar (sabah depo, sonra ders kitapları)
     k.forEach(q => {
@@ -315,6 +320,7 @@ function haftayiDagit(ctx){
       }
       weekData.days[g.key].assignments[q.x.p.name] = a;
       const etiket = z => ZONE_MAP[z] ? ZONE_MAP[z].label : z;
+      if(q.x.pazarDepocu && a.zone === 'DEPO') return;     // kendi işinde, geçiş değil
       if(a.zone !== q.x.ana) gecisler.push(`${DAY_NAMES[i]}: ${q.x.p.name} ${a.blocks ? 'günün çoğunda' : 'bütün gün'} ${etiket(a.zone)} bölümünde (asıl görevi ${etiket(q.x.ana)}).`);
       else (a.blocks || []).forEach(b => gecisler.push(`${DAY_NAMES[i]}: ${q.x.p.name} ${b.start}–${b.end} arası ${etiket(b.zone)} bölümüne geçiyor (asıl görevi ${etiket(q.x.ana)}).`));
     });
@@ -327,8 +333,9 @@ function dagitimTercihi(zone, ana, sabah, kuralNo){
   // Kasa: akşama kalan mağaza sorumlusu ya da muhasebe bakar, sevkiyat ondan sonra
   if(zone === 'KASA') return (ana === 'MAGAZA' || ana === 'MUHASEBE') ? 0 : 2;
   if(zone === 'FOTOKOPI'){
-    // Sabah sevkiyat yoğun, bölümünde fazlalık olan biri geçer; akşam sevkiyatın işi bitmiştir
-    if(sabah) return ana === 'SEVKIYAT' ? 15 : 0;
+    // Sabah önce bölümünde fazlalık olan biri geçer, akşam sevkiyatçı. Yasak değil: ceza yüksek olursa (eskiden 15 ve
+    // 17:00 öncesi yasak) akşam nöbeti hep aynı sevkiyatçıya kalıyor, o da her gün geç geliyordu (Hasan, 25 Aralık 2026)
+    if(sabah) return ana === 'SEVKIYAT' ? 8 : 0;
     return ana === 'SEVKIYAT' ? 0 : 2;
   }
   return kuralNo[ana] == null && ana !== 'DEPO' ? 1 : 0;

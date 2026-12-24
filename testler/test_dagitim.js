@@ -122,18 +122,35 @@
   kur();
   h = await hafta(2027, 4, 31, izinYaz('Sevk B', 'RAPOR', [1]));
   K('raporlu haftada kisi 5 gun calisir', GUNLER.filter(i => isWorking(h.gun(i).assignments['Sevk B'])).length === 5);
-  // Sevkiyatci hafta ici fotokopiye yalniz aksam gecer (fotokopici butun hafta yokken bile)
+  // Iki sevkiyatcidan biri hep gec gelmesin: aksam nobeti paylasilir, fotokopi destegi kisisel sinirini asmaz
   kur();
-  let sabahFoto = 0, aksamFoto = 0;
-  for(let n = 0; n < 3; n++){
-    h = await hafta(2027, 1, 1 + 7 * n, n === 2 ? izinYaz('Fotokopici', 'YILLIK', GUNLER) : null);
+  let gecA = 0, gunA = 0, enUzunFoto = 0;
+  for(let n = 0; n < 4; n++){
+    h = await hafta(2027, 1, 1 + 7 * n);
     for(let i = 0; i < 5; i++){
       const a = h.gun(i).assignments['Sevk A'];
       if(!isWorking(a)) continue;
-      for(let m = toMin(a.start); m < toMin(a.end); m += 30) if(zoneAtMinute(a, m, null) === 'FOTOKOPI'){ if(m < 1020) sabahFoto++; else aksamFoto++; }
+      gunA++; if(toMin(a.start) >= 600) gecA++;
+      enUzunFoto = Math.max(enUzunFoto, baska(a, 'FOTOKOPI'));
     }
   }
-  K(`sevkiyatci hafta ici fotokopiye yalniz aksam gecer (gunduz ${sabahFoto}, aksam ${aksamFoto})`, sabahFoto === 0 && aksamFoto > 0);
+  K(`aksam nobeti hep ayni sevkiyatciya kalmaz (${gunA} gunun ${gecA} gunu gec)`, gecA > 0 && gecA <= gunA * 0.7);
+  K(`sevkiyatcinin hafta ici fotokopi destegi 3 saati asmaz (${enUzunFoto} dk)`, enUzunFoto <= 180);
+
+  // Pazar: depocu calisirken ders kitaplarinda hep baska biri varsa kendi isinde kalir, yoksa oraya gecer
+  const pzGun = [];
+  for(const yok of [[], ['Ders A'], ['Ders A', 'Ders B']]) for(let n = 0; n < 4; n++){
+    kur();
+    h = await hafta(2027, 1, 1 + 7 * n, D => yok.forEach(ad => GUNLER.forEach(i => { D(i)[ad] = {leave: 'YILLIK', start: null, end: null, zone: null, manual: true}; })));
+    const A = h.gun(6).assignments, d = A['Depocu'];
+    if(!isWorking(d)) continue;
+    let tek = 0;
+    for(let m = toMin(d.start); m < toMin(d.end); m += 30) if(!ROSTER.some(p => p.name !== 'Depocu' && zoneAtMinute(A[p.name], m, p.primary[0]) === 'DERS_KITAPLARI')) tek++;
+    pzGun.push({zone: d.zone, tek});
+  }
+  const depoda = pzGun.filter(x => x.zone === 'DEPO');
+  K(`Pazar depocu yalniz gerekince ders kitaplarina gecer (depoda ${depoda.length}, ders kitaplarinda ${pzGun.length - depoda.length})`,
+    depoda.length > 0 && depoda.length < pzGun.length && depoda.every(x => x.tek === 0));
 
   // Kutunun basinda en cok durdugu bolum yazar, gecis gunun kisa parcasidir
   kur();
