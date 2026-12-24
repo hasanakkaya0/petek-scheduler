@@ -146,7 +146,7 @@ function donusumFazi(secilenIdx){
   return (((secilenIdx - weekIndex()) % 2) + 2) % 2;
 }
 
-function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport){
+function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport, debt){
   annual = annual || {};
   manualOff = manualOff || {};
   fixedWork = fixedWork || {};
@@ -295,8 +295,12 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
   const offOrder = ROSTER.slice().sort((a, b) => prefRank(a) - prefRank(b));
   offOrder.forEach(p => {
     if(isOnCall(p)) return;                          // ihtiyaç dahilinde, hiç atanmaz
-    // Yıllık izindeyse ayrıca haftalık izin günü verilmez (zaten izinli)
-    if(annual[p.name] && annual[p.name].size > 0){ off[p.name] = []; return; }
+    // HAFTALIK İZİN SABİTTİR (Hasan'ın kararı, 24 Aralık 2026): rapor mecburidir, yıllık izin patronla
+    // anlaşılmıştır, ikisi de haftalık iznin yerine geçmez, üstüne eklenir. Borç izni ise o haftanın
+    // izni sayılır (eski karar).
+    // Yalnız bütün haftası dolu olana (7 gün izinli) ayrıca izin yazılmaz.
+    const izinliGun = annual[p.name] ? annual[p.name].size : 0;
+    if(izinliGun >= 7 || (debt && debt[p.name])){ off[p.name] = []; return; }
     // Elle izin girilmişse (ör. Kişi D'e Pazar) o kişinin haftalık izni odur,
     // jeneratör ÜSTÜNE bir izin daha vermez, yoksa kişi iki gün izinli kalır.
     if(hasManualOff(p)){ off[p.name] = []; return; }
@@ -312,6 +316,8 @@ function computeOffDays(annual, noOffReport, manualOff, fixedWork, strictReport)
     let d1 = null;
     if(zt != null && onFixedWork(p, zt)){
       if(strictReport) strictReport.push({name: p.name, day: zt, sebep: 'sabit'});
+    } else if(zt != null && onAnnual(p, zt)){
+      if(strictReport) strictReport.push({name: p.name, day: zt, sebep: 'izinli'});   // o gün raporlu/yıllık izinli: haftalık izin başka güne
     } else if(zt != null){
       if(breaksCritical(p, zt) && strictReport) strictReport.push({name: p.name, day: zt, sebep: 'kapsama'});
       groupDays[groupOf[p.name]] = groupDays[groupOf[p.name]] || new Set();
@@ -438,7 +444,7 @@ function generateWeek(){
   }));
   const noOff = [];
   const zorunluUyari = [];
-  const off = computeOffDays(annualOrDebt, noOff, manualOff, fixedWork, zorunluUyari);
+  const off = computeOffDays(annualOrDebt, noOff, manualOff, fixedWork, zorunluUyari, debt);
   // Rapor bölümlere ayrılıyor: açıklar / sistemin yaptığı düzenlemeler /
   // korunan ve bilgilendirici notlar / son çare çağrılar
   /* -------------------------------------------------------------------
@@ -487,7 +493,7 @@ function generateWeek(){
   if(noOff.length){
     // Sebebi ayır: kişinin tüm günleri elle "çalışsın" diye sabitlenmişse bunu
     // sistem değil kullanıcı yapmıştır, mesaj da onu söylesin.
-    const hepsiSabit = noOff.filter(n => fixedWork[n] && fixedWork[n].size >= 6);
+    const hepsiSabit = noOff.filter(n => fixedWork[n] && fixedWork[n].size + (annualOrDebt[n] ? annualOrDebt[n].size : 0) >= 6);
     const kapsamaYuzunden = noOff.filter(n => !hepsiSabit.includes(n));
     if(hepsiSabit.length){
       report.warnings.push(`${hepsiSabit.join(', ')} bu hafta izin günü alamadı: neredeyse tüm günleri elle "çalışsın" diye sabitlenmiş (📌). İzin verilebilmesi için en az bir günü çizelgeden serbest bırakman gerekiyor.`);
@@ -497,7 +503,9 @@ function generateWeek(){
     }
   }
   zorunluUyari.forEach(z => {
-    if(z.sebep === 'sabit'){
+    if(z.sebep === 'izinli'){
+      if(!noOff.includes(z.name)) report.info.push(`${z.name}: zorunlu izin günü ${DAY_NAMES[z.day]} zaten izinli ya da raporlu, haftalık izni başka güne yazıldı.`);
+    } else if(z.sebep === 'sabit'){
       report.warnings.push(`${z.name}: zorunlu izin günü ${DAY_NAMES[z.day]}, ama o güne elle "çalışsın" yazılmış (📌). Elle yazılan korundu, izin başka güne verildi.`);
     } else {
       report.warnings.push(`${z.name}: ${DAY_NAMES[z.day]} zorunlu izin günü olduğu için izinli yazıldı, ama o gün kafe/kasa gibi kritik bir bölümde tam zamanlı kimse kalmayabilir, çizelgeden elle kontrol et.`);

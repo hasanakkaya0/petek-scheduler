@@ -106,6 +106,39 @@
   const [k0, g0] = await aksamSay(false), [k1, g1] = await aksamSay(true);
   K(`aksamci ayari kapanisi artirir (${k0}/${g0} iken ${k1}/${g1})`, k1 > k0 && k1 >= g1 * 0.75);
 
+  // HAFTALIK IZIN SABIT: rapor ve yillik izin onun yerine gecmez, ustune eklenir
+  const izinYaz = (ad, tur, gunler) => A => gunler.forEach(i => { A(i)[ad] = {leave: tur, start: null, end: null, zone: null, manual: true}; });
+  const say = (h, ad, tur) => GUNLER.filter(i => h.gun(i).assignments[ad].leave === tur).length;
+  for(const [ad, tur, gunler, beklenen] of [
+    ['Kasiyer', 'RAPOR', [2], 1], ['Ders A', 'YILLIK', [0], 1], ['Ders B', 'YILLIK', [0, 1, 2], 1],
+    ['Kirtasiye', 'RAPOR', [6], 1],                    // zorunlu gunu raporlu: haftalik izin baska gune
+    ['Kafe B', 'YILLIK', [0, 1, 2, 3, 4, 5], 1], ['Fotokopici', 'YILLIK', GUNLER, 0],
+  ]){
+    kur();
+    h = await hafta(2027, 4, 31, izinYaz(ad, tur, gunler));
+    K(`${gunler.length} gun ${tur}: haftalik izin ${beklenen ? 'ayrica durur' : 'yazilmaz (butun hafta izinli)'} (${ad})`,
+      say(h, ad, 'IZINLI') === beklenen && say(h, ad, tur) === gunler.length && !h.rapor.warnings.some(w => w.includes(ad) && w.includes('izin günü alamadı')));
+  }
+  kur();
+  h = await hafta(2027, 4, 31, izinYaz('Sevk B', 'RAPOR', [1]));
+  K('raporlu haftada kisi 5 gun calisir', GUNLER.filter(i => isWorking(h.gun(i).assignments['Sevk B'])).length === 5);
+  // Kutunun basinda en cok durdugu bolum yazar, gecis gunun kisa parcasidir
+  kur();
+  let ters = 0, uzunGecis = 0;
+  for(let n = 0; n < 3; n++){
+    h = await hafta(2027, 5, 7 + 7 * n);
+    GUNLER.forEach(i => Object.values(h.gun(i).assignments).forEach(a => {
+      if(!isWorking(a) || !a.blocks) return;
+      const say = {}; for(let m = toMin(a.start); m < toMin(a.end); m += 30){ const z = zoneAtMinute(a, m, null); say[z] = (say[z] || 0) + 1; }
+      if(Object.keys(say).some(z => say[z] > (say[a.zone] || 0))) ters++;
+      if(['DEPO', 'KIRTASIYE'].includes(a.zone) && a.blocks.some(b => b.zone === 'DERS_KITAPLARI')) uzunGecis++;
+    }));
+  }
+  K(`kutunun basinda en cok durdugu bolum yazar (ters ${ters}, denenen ${uzunGecis})`, ters === 0 && uzunGecis > 0);
+  kur();
+  h = await hafta(2027, 4, 31, izinYaz('Sevk B', 'RAPOR', [1]));
+  K('zorunlu izin gunu rapor varken de ayni kalir', h.gun(4).assignments['Sevk B'].leave === 'IZINLI');
+
   // 2026 Pazar telafisi vardiyayi kisaltirken gecis sinirini asmaz, gecis vardiyanin disina tasmaz
   kur();
   let tasan = 0, asan = 0;

@@ -303,14 +303,18 @@ function haftayiDagit(ctx){
       });
       if(parca.length === 1) a.zone = parca[0].zone;   // bütün gün aynı yerde
       else {
-        const blok = parca.filter(x => x.zone !== q.x.ana)
+        // Kutunun başında en çok durduğu bölüm yazar, kalanı geçiş olur (eşitse asıl işi)
+        const sure = {};
+        parca.forEach(x => { sure[x.zone] = (sure[x.zone] || 0) + x.bit - x.bas; });
+        Object.keys(sure).forEach(z => { if(sure[z] > (sure[a.zone] || 0)) a.zone = z; });
+        const blok = parca.filter(x => x.zone !== a.zone)
           .map(x => ({start: hhmm(g.oM + x.bas * 30), end: hhmm(Math.min(g.oM + x.bit * 30, q.v.end)), zone: x.zone}));
         if(blok.length) a.blocks = blok;
       }
       weekData.days[g.key].assignments[q.x.p.name] = a;
       const etiket = z => ZONE_MAP[z] ? ZONE_MAP[z].label : z;
-      if(a.zone !== q.x.ana) gecisler.push(`${DAY_NAMES[i]}: ${q.x.p.name} bütün gün ${etiket(a.zone)} bölümünde (asıl görevi ${etiket(q.x.ana)}).`);
-      (a.blocks || []).forEach(b => gecisler.push(`${DAY_NAMES[i]}: ${q.x.p.name} ${b.start}–${b.end} arası ${etiket(b.zone)} bölümüne geçiyor (asıl görevi ${etiket(q.x.ana)}).`));
+      if(a.zone !== q.x.ana) gecisler.push(`${DAY_NAMES[i]}: ${q.x.p.name} ${a.blocks ? 'günün çoğunda' : 'bütün gün'} ${etiket(a.zone)} bölümünde (asıl görevi ${etiket(q.x.ana)}).`);
+      else (a.blocks || []).forEach(b => gecisler.push(`${DAY_NAMES[i]}: ${q.x.p.name} ${b.start}–${b.end} arası ${etiket(b.zone)} bölümüne geçiyor (asıl görevi ${etiket(q.x.ana)}).`));
     });
   });
   return {gecisler, ceza: enCeza};
