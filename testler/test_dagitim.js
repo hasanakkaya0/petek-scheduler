@@ -122,6 +122,19 @@
   kur();
   h = await hafta(2027, 4, 31, izinYaz('Sevk B', 'RAPOR', [1]));
   K('raporlu haftada kisi 5 gun calisir', GUNLER.filter(i => isWorking(h.gun(i).assignments['Sevk B'])).length === 5);
+  // Sevkiyatci hafta ici fotokopiye yalniz aksam gecer (fotokopici butun hafta yokken bile)
+  kur();
+  let sabahFoto = 0, aksamFoto = 0;
+  for(let n = 0; n < 3; n++){
+    h = await hafta(2027, 1, 1 + 7 * n, n === 2 ? izinYaz('Fotokopici', 'YILLIK', GUNLER) : null);
+    for(let i = 0; i < 5; i++){
+      const a = h.gun(i).assignments['Sevk A'];
+      if(!isWorking(a)) continue;
+      for(let m = toMin(a.start); m < toMin(a.end); m += 30) if(zoneAtMinute(a, m, null) === 'FOTOKOPI'){ if(m < 1020) sabahFoto++; else aksamFoto++; }
+    }
+  }
+  K(`sevkiyatci hafta ici fotokopiye yalniz aksam gecer (gunduz ${sabahFoto}, aksam ${aksamFoto})`, sabahFoto === 0 && aksamFoto > 0);
+
   // Kutunun basinda en cok durdugu bolum yazar, gecis gunun kisa parcasidir
   kur();
   let ters = 0, uzunGecis = 0;

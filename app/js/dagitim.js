@@ -28,8 +28,8 @@ const DAGITIM_CEZA = {
   kisaGecis: 3,       // 1,5 saatten kısa geçiş (bir iş bölünüyor, değmesi lazım)
   kapanisSiniri: 70,  // kişinin haftalık kapanış sınırını aşan her gün
   ayniUc: 6,          // aynı bölümden iki kişinin ikisi de açıyor / ikisi de kapatıyor
-  ayniUcSorumlu: 14,  // aynısı, ikisi de akşam sorumlusu olabiliyorsa (sevkiyat)
-  kasasizAksam: 20,   // kasa, mağaza ve muhasebeden kimse akşama kalmıyor
+  ayniUcSorumlu: 26,  // aynısı, ikisi de akşam sorumlusu olabiliyorsa (sevkiyat)
+  kasasizAksam: 30,   // kasa, mağaza ve muhasebeden kimse akşama kalmıyor
   sorumsuzAksam: 20,  // sorumlu olabilecek biri çalıştığı halde akşama kimsesi kalmıyor
   kapanisDenge: 0.8,  // kapanış sayısının ortalamadan farkının karesi
   ikiliDenge: 2,      // aynı bölümden iki kişinin kapanış farkının karesi
@@ -76,7 +76,7 @@ function haftayiDagit(ctx){
       kisiler.push({p, ana, sec: sec.map(s => ({start: toMin(s.start), end: toMin(s.end)}))});
     });
     gunler.push({i, dObj, key, oM, cM, n, kisiler, sabit, bellek: new Map(),
-      uzun: cM - oM > 600, pazar: dObj.getDay() === 0});
+      uzun: cM - oM > 600, pazar: dObj.getDay() === 0, haftaIci: dObj.getDay() >= 1 && dObj.getDay() <= 5});
   }
 
   // --- Bir günün geçişlerini kur ve puanla (secim: her kişinin seçtiği vardiya) ---
@@ -120,7 +120,9 @@ function haftayiDagit(ctx){
             let bas = -1;
             for(let t = s; t <= son; t++){
               const kn = t < son && q.yer[t] != null ? kuralNo[q.yer[t]] : null;
-              const uygun = t < son && q.yer[t] === q.x.ana && kn !== rn
+              // Patronun kuralı: sevkiyatçı hafta içi fotokopiye yalnız akşam (17:00'den sonra) geçer, hafta sonu serbest
+              const yasak = zone === 'FOTOKOPI' && q.x.ana === 'SEVKIYAT' && g.haftaIci && dk(t) < 1020;
+              const uygun = t < son && !yasak && q.yer[t] === q.x.ana && kn !== rn
                 && (kn == null || !gecerli[kn][t] || say[kn][t] > kurallar[kn].min);
               if(uygun){ if(bas < 0) bas = t; continue; }
               if(bas < 0) continue;
