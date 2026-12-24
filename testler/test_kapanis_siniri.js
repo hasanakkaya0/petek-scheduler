@@ -73,6 +73,27 @@
   K('muhasebeci kasada kapatinca sebep Kasa yazar', uyari.includes(d.name) && /Kasa \d gün/.test(cumle));
   K('Muhasebe kapanis sebebi olarak gosterilmez', !uyari.includes('Muhasebe'));
 
+  // YEDEK GOREVLI KENDI ISINDE KALIR: kasiyer kapanisa kalmiyor, kasanin tek yedegi sevkiyatci.
+  // Eskiden sevkiyatci butun gun kasaya yaziliyordu; simdi yalniz kasiyerin olmadigi saatlerde bakar.
+  const kasiyer = ROSTER.find(p => p !== d && isFullTime(p) && !isOnCall(p) && !p.closeGroup && !p.dayBlocks);
+  ROSTER.forEach(p => { p.primary = p.primary.filter(z => z !== 'SEVKIYAT'); });
+  Object.assign(kasiyer, {primary: ['KASA'], backup: [], earlyDays: 6, hours: 8.5});
+  Object.assign(d, {primary: ['SEVKIYAT'], backup: ['KASA'], hours: 8.5}); delete d.earlyDays;
+  currentMonday = new Date(2026,8,14); await loadWeek(); ensureWeekPeople();
+  Object.values(weekData.days).forEach(g => Object.keys(g.assignments).forEach(n => { g.assignments[n] = blankAssignment(); }));
+  generateWeek();
+  let ikisiVar = 0, tamGunKasa = 0, aksamKasa = 0, kasaBos = 0;
+  Object.keys(weekData.days).sort().forEach(k => {
+    const g = weekData.days[k].assignments, x = g[d.name], y = g[kasiyer.name];
+    if(!isWorking(x) || !isWorking(y)) return;
+    ikisiVar++;
+    if(x.zone === 'KASA') tamGunKasa++;
+    if((x.blocks || []).some(b => b.zone === 'KASA')) aksamKasa++;
+    for(let m = toMin(y.end); m < toMin(x.end); m += 30) if(!(coverageAt(new Date(k + 'T12:00'), k, m).KASA || []).length && kuralGecerliMi(rules.find(r => r.id === 'kasa'), m, 540, toMin(operatingHours(new Date(k + 'T12:00')).close))) kasaBos++;
+  });
+  K(`sevkiyatci tam gun kasaya yazilmaz (${ikisiVar} gunde ${tamGunKasa})`, ikisiVar >= 4 && tamGunKasa === 0);
+  K(`kasiyer cikinca kasaya gecer (${aksamKasa} gun), kasa bos kalmaz`, aksamKasa >= 4 && kasaBos === 0);
+
   console.log('=== KAPANIS SINIRI TESTI ===');
   gec.forEach(x=>console.log('  [GECTI] '+x));
   kal.forEach(x=>console.log('  [KALDI] '+x));

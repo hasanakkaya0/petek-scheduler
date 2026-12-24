@@ -1014,6 +1014,41 @@ function generateWeek(){
     // Akşam devri (Kişi J) ayrı ele alınıyor; burada max=1 bölgeler atlanır.
     activeRules.filter(r => r.max !== 1).forEach(rule => { let g = 0; while(gapOf(rule) && g++ < 6 && blockFill(rule)); });
 
+    // YEDEK GÖREVLİ KENDİ İŞİNE DÖNSÜN (24 Aralık 2026): bir bölümde yalnız akşam 3 saat boşluk
+    // varken yedek kişi BÜTÜN GÜN oraya yazılıyordu (sevkiyatçı her gün tam gün kasada).
+    // Artık yalnız kendisi olmadan boş kalacak saatlerde o bölüme geçer, kalanında asıl görevindedir.
+    // Vardiya saatleri ve kapsama değişmez.
+    ROSTER.forEach(p => {
+      const a = day.assignments[p.name];
+      if(isOnCall(p) || locked(p) || !isWorking(a) || !p.primary.length || !a.zone || p.primary.includes(a.zone)) return;
+      const odunc = a.zone, asil = p.primary[0], eskiBloklar = a.blocks ? a.blocks.slice() : null;
+      const kurallar = activeRules.filter(r => r.zones.includes(odunc));
+      const once = totalGapScore(), bas = toMin(a.start), son = toMin(a.end);
+      a.zone = asil;
+      const lazim = [];
+      for(let m = bas; m < son; m += 30){
+        if(eskiBloklar && eskiBloklar.some(b => toMin(b.start) <= m && m < toMin(b.end))) continue;
+        const cov = coverageAt(dObj, key, m);
+        const bos = kurallar.some(r => kuralGecerliMi(r, m, oM, cM)
+          && r.zones.reduce((t, z) => t + (cov[z] ? cov[z].length : 0), 0) < r.min);
+        if(!bos) continue;
+        const sonuncu = lazim[lazim.length - 1];
+        if(sonuncu && sonuncu.end === m) sonuncu.end = Math.min(m + 30, son);
+        else lazim.push({start: m, end: Math.min(m + 30, son)});
+      }
+      const sure = lazim.reduce((t, x) => t + x.end - x.start, 0);
+      if(lazim.length) a.blocks = (eskiBloklar || []).concat(lazim.map(x => ({start: hhmm(x.start), end: hhmm(x.end), zone: odunc})));
+      // Kendi işine 2 saatten az kalıyorsa, gün 2'den çok parçaya bölünüyorsa ya da kapsama bozuluyorsa eskisi gibi kalsın
+      if(son - bas - sure < 120 || lazim.length > 2 || totalGapScore() > once){
+        a.zone = odunc;
+        if(eskiBloklar) a.blocks = eskiBloklar; else delete a.blocks;
+        return;
+      }
+      const ad = z => ZONE_MAP[z] ? ZONE_MAP[z].label : z;
+      report.moves.push(`${DAY_NAMES[i]}: ${p.name} asıl görevinde (${ad(asil)})`
+        + (lazim.length ? `, ${ad(odunc)} bölümüne yalnız ${lazim.map(x => hhmm(x.start) + '–' + hhmm(x.end)).join(' ve ')} bakıyor.` : `, ${ad(odunc)} onsuz da dolu.`));
+    });
+
     // Bu günün gerçek kapanışlarını say (tüm kaydırmalar bittikten sonra),
     // haftalık kapanış üst sınırı buna göre uygulanır. Dükkânın tamamını kapsayan
     // günler (ör. Pazar 11:00–20:00) "geç çıkış" sayılmaz, kimsenin tercihi değil.
