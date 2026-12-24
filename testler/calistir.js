@@ -53,6 +53,7 @@ const testler = [
   ['SEKMELER (Cizelge/Sayaclar/Ayarlar)', 'test_sekmeler.js'],
   ['GORUNUM (Petek)',                  'test_gorunum.js'],
   ['TELEFON (gun gun liste)',          'test_telefon.js'],
+  ['OZET KUTULARI',                    'test_ozet.js'],
   ['EKRAN CIZELGESI (bugun, sade sorumlu...)', 'test_ekran_cizelge.js'],
   ['BULUT SENKRONU (Firebase, sahte sunucu)', 'test_bulut.js'],
   ['BIRLIKTE CALISMA UYARISI',        'test_birlikte.js'],

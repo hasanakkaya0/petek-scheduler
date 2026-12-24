@@ -448,6 +448,7 @@ function renderCanliDurum(){
   const el = document.getElementById('genReport');
   if(!el) return;
   const {sorunlar, notlar, sabit, bosGunler, bosHafta} = haftaSorunlariniHesapla();
+  renderOzet(sorunlar, bosHafta);
 
   // "Boş kalan saatler" GÜNE göre tek satırda toplanır:
   // "Pazartesi: Fotokopi 19:00–21:00 · Kasa 09:00–10:00"  (eskiden her aralık ayrı satırdı → 35 satır)

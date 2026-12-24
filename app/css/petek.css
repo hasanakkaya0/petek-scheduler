@@ -16,11 +16,11 @@
   --koyu-hardal:#8A5A0B;
 }
 
-/* Zemin: çok hafif kareli defter */
+/* Zemin: çok soluk kırtasiye çizimleri (kalem, kitap, cetvel, ataç, petek) */
 :root[data-gorunum="petek"] body{
-  background-color:var(--paper);
-  background-image:linear-gradient(rgba(120,95,60,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(120,95,60,.055) 1px, transparent 1px);
-  background-size:24px 24px;
+  background-color:#F5F1E7;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22210%22%20height%3D%22190%22%20viewBox%3D%220%200%20210%20190%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238A6A3A%22%20stroke-opacity%3D%22.24%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%2826%2030%29%20rotate%28-32%2020%208%29%22%3E%3Cpath%20d%3D%22M0%203H30L40%208L30%2013H0ZM30%203V13M5%203V13%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28132%2022%29%22%3E%3Cpath%20d%3D%22M0%204Q10%20-2%2020%204Q30%20-2%2040%204V30Q30%2024%2020%2030Q10%2024%200%2030ZM20%204V30%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2840%20128%29%20rotate%2818%29%22%3E%3Cpath%20d%3D%22M0%200H52V14H0ZM8%200V6M16%200V4M24%200V6M32%200V4M40%200V6%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28150%20116%29%20rotate%2824%29%22%3E%3Cpath%20d%3D%22M12%208V26A6%206%200%200%201%200%2026V7A9%209%200%200%201%2018%207V28%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2896%2078%29%22%3E%3Cpath%20d%3D%22M13%200L26%207.5V22.5L13%2030L0%2022.5V7.5Z%22%20stroke%3D%22%23AE0013%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-size:210px 190px;
 }
 @media print{ :root[data-gorunum="petek"] body{background-image:none;} }
 
@@ -96,6 +96,45 @@
   :root[data-gorunum="petek"] .daytabs button{font-size:13px;}
   :root[data-gorunum="petek"] .trow .zname{font-size:13px;}
   :root[data-gorunum="petek"] td.supcell select{font-size:13.5px; border-radius:8px;}
+}
+
+/* ---------- Hasan'ın seçtiği tasarım (25 Aralık 2026): Y6 E4 S1 B2 G1 T3 K1 Z3 D1, taslaklar/tasarim_onerileri_2.html ---------- */
+/* Yazı tipi: başlıklar Fraunces, geri kalanı Figtree (Google Fonts, index.html). İnternet yoksa Segoe UI */
+:root[data-gorunum="petek"] :is(body, button, input, select, textarea, h1 small, .timelabel, .blockchip, .g-win, .bugun-etiket, #izinYilOzet, td.daycol :is(.daynum, .customhrs, button)){font-family:"Figtree","Segoe UI",system-ui,sans-serif !important;}
+:root[data-gorunum="petek"] :is(h1, .panel h2, .modal h3, .bulut-kutu h2, .g-dayname, td.daycol, .oz b){font-family:"Fraunces",Georgia,serif; font-weight:700;}
+:root[data-gorunum="petek"] :is(.timelabel, .blockchip, td.sumcell, .daynum){font-variant-numeric:tabular-nums;}
+
+/* Bölüm etiketleri: dolu renk, köşeli, kalın yazı */
+:root[data-gorunum="petek"] #gridTable td.cell .zslot .chip{font-size:13.5px; font-weight:800; border-radius:4px; letter-spacing:-.01em;}
+
+/* Sekmeler: üçü bir kutuda, seçili olan bordo */
+:root[data-gorunum="petek"] .sekmeler{border-bottom:0; gap:4px; padding:4px; background:#EAE2D3; border-radius:13px;}
+:root[data-gorunum="petek"] .sekme{margin:0; border:0; border-radius:10px; background:transparent; color:#5B5148;}
+:root[data-gorunum="petek"] .sekme.aktif{box-shadow:0 3px 10px rgba(120,0,15,.25);}
+@media (min-width:901px){ :root[data-gorunum="petek"] .sekmeler{width:max-content;} }
+
+/* Kutu başlıkları: dolu bordo şerit */
+:root[data-gorunum="petek"] .panel > h2{margin:-18px -18px 14px; padding:11px 18px; background:#96101C; color:#fff; border-radius:15px 15px 0 0;}
+@media (max-width:720px){ :root[data-gorunum="petek"] .panel > h2{margin:-14px -12px 12px; padding:10px 12px;} }
+
+/* Görev değişimi: kesik çizgi yerine hafif renkli kutu */
+:root[data-gorunum="petek"] :is(#gridTable td.cell, .gl-ic) .blockchip{border:0; background:rgba(60,45,30,.07); background:color-mix(in srgb, currentColor 11%, #fff);}
+
+/* Bugün: beyaz satır, üstte altta bal rengi çizgi */
+:root[data-gorunum="petek"] #gridTable tbody tr.bugun > td{background:#FFFDF8; border-top:3px solid #B98327; border-bottom:3px solid #B98327;}
+
+/* İzin, gün adı ve akşam sorumlusu hücrenin ortasında */
+:root[data-gorunum="petek"] #gridTable tbody :is(td.daycol, td.supcell, td.cell:has(.leave, .leaveY, .leaveB, .leaveR)){vertical-align:middle;}
+:root[data-gorunum="petek"] #gridTable td.cell:has(.leave, .leaveY, .leaveB, .leaveR) .zslot{min-height:0;}
+
+/* Özet kutuları (js/ozet.js). Telefonda yok: gün gün listede izinliler ve sorumlu zaten yazıyor */
+@media (min-width:901px){
+  :root[data-gorunum="petek"] #ozetKutulari{display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin:0 0 16px;}
+  :root[data-gorunum="petek"] .oz{display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:0 14px; padding:12px 18px; background:var(--card); border:1px solid #E9E0D0; border-radius:14px; box-shadow:0 6px 18px -10px rgba(60,30,10,.2);}
+  :root[data-gorunum="petek"] .oz span{grid-column:1 / -1; font-size:13.5px; font-weight:600; color:#6B6158;}
+  :root[data-gorunum="petek"] .oz b{font-size:22px; white-space:nowrap;}
+  :root[data-gorunum="petek"] .oz small{font-size:13.5px; color:#6B6158; text-align:right;}
+  :root[data-gorunum="petek"] .oz.uyari b{color:#AD4408;}
 }
 
 /* ---------- Telefon ve dik tablet: gün gün liste (js/telefon.js) ---------- */
