@@ -73,7 +73,7 @@
 :root[data-gorunum="petek"] #gridTable td.cell .zslot .chip{font-size:12.5px; border-radius:7px;}
 :root[data-gorunum="petek"] #gridTable td.cell .timelabel{font-size:14px;}
 :root[data-gorunum="petek"] #gridTable td.cell .blockchip{font-size:12px; border-radius:7px;}
-:root[data-gorunum="petek"] #gridTable .empname{font-size:13px;}
+:root[data-gorunum="petek"] #gridTable .empname{font-size:15px; line-height:1.2;}
 :root[data-gorunum="petek"] table.grid thead th .type{font-size:12px; text-transform:none; letter-spacing:0;}
 :root[data-gorunum="petek"] td.daycol{font-size:15px;}
 :root[data-gorunum="petek"] td.daycol .daynum{font-size:12.5px;}
@@ -98,7 +98,7 @@
   :root[data-gorunum="petek"] td.supcell select{font-size:13.5px; border-radius:8px;}
 }
 
-/* ---------- Hasan'ın seçtiği tasarım (25 Aralık 2026): Y6 E4 S1 B2 G1 T3 K1 Z3 D1, taslaklar/tasarim_onerileri_2.html ---------- */
+/* ---------- Hasan'ın seçtiği tasarım (25 Aralık 2026): Y6 E4 S1 B1 G1 T3 K1 Z3 D1, taslaklar/tasarim_onerileri_2.html ---------- */
 /* Yazı tipi: başlıklar Fraunces, geri kalanı Figtree (Google Fonts, index.html). İnternet yoksa Segoe UI */
 :root[data-gorunum="petek"] :is(body, button, input, select, textarea, h1 small, .timelabel, .blockchip, .g-win, .bugun-etiket, #izinYilOzet, td.daycol :is(.daynum, .customhrs, button)){font-family:"Figtree","Segoe UI",system-ui,sans-serif !important;}
 :root[data-gorunum="petek"] :is(h1, .panel h2, .modal h3, .bulut-kutu h2, .g-dayname, td.daycol, .oz b){font-family:"Fraunces",Georgia,serif; font-weight:700;}
@@ -113,8 +113,8 @@
 :root[data-gorunum="petek"] .sekme.aktif{box-shadow:0 3px 10px rgba(120,0,15,.25);}
 @media (min-width:901px){ :root[data-gorunum="petek"] .sekmeler{width:max-content;} }
 
-/* Kutu başlıkları: dolu bordo şerit */
-:root[data-gorunum="petek"] .panel > h2{margin:-18px -18px 14px; padding:11px 18px; background:#96101C; color:#fff; border-radius:15px 15px 0 0;}
+/* Kutu başlıkları: açık gül kurusu şerit (dolu bordo gözü yoruyordu) */
+:root[data-gorunum="petek"] .panel > h2{margin:-18px -18px 14px; padding:11px 18px; background:#FBE9E4; color:#7D0A16; border-bottom:1px solid #F0D5CD; border-radius:15px 15px 0 0;}
 @media (max-width:720px){ :root[data-gorunum="petek"] .panel > h2{margin:-14px -12px 12px; padding:10px 12px;} }
 
 /* Görev değişimi: kesik çizgi yerine hafif renkli kutu */

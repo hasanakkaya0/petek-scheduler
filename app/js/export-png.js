@@ -10,9 +10,14 @@
    ZONE_MAP ve currentMonday verilerini okur.
 ===================================================================== */
 
+// Ekrandaki yazı tipleri (css/petek.css). Yüklenemezse eski yazılar kullanılır.
+const YAZI = '"Figtree", system-ui, sans-serif', YAZI_BASLIK = '"Fraunces", Georgia, serif';
+// Beyaz yazısı zor okunan iki renk ekrandaki gibi koyulaşır (ayardaki renk değişmez)
+const gorselRengi = c => ({'#B98327': '#956300', '#C1584A': '#B85043'})[String(c).toUpperCase()] || c;
+
 function exportPng(mod){
   const scale = 2;
-  // Personel sutunu genisligi (empColW) ve gun sutunu AYNI: 16 punto saat 118px sutuna tam sigiyor.
+  // Personel sutunu 118 px: 17 punto saat rahat sigiyor.
   // Akşam sorumlusu sutunu 150 -> 100 px: baslik ve isimler IKI SATIRA bolunuyor
   // ("Akşam / Sorumlusu", "Kişi J / Sert"), gorsel 50 px daha dar oluyor.
   // Uzun yazilar (isimler, bolum adlari) KESILMEZ ve KUCULTULMEZ: sigmazsa iki satira bolunur
@@ -32,13 +37,13 @@ function exportPng(mod){
   function blokSatirlari(a){
     const out = [];
     (a.blocks || []).slice().sort((x, y) => toMin(x.start) - toMin(y.start)).forEach(b => {
-      const bz = ZONE_MAP[b.zone], ad = bz ? bz.label : b.zone, renk = bz ? bz.color : '#5B5449';
+      const bz = ZONE_MAP[b.zone], ad = bz ? bz.label : b.zone, renk = bz ? gorselRengi(bz.color) : '#5B5449';
       const aralik = b.start + '–' + b.end;
-      ctx.font = '700 11px ui-monospace, monospace';
-      if(ctx.measureText(aralik + ' ' + ad).width <= BLOK_MAXW){ out.push({s: aralik + ' ' + ad, renk, pt: 11}); return; }
-      out.push({s: aralik, renk, pt: 11.5});
-      let pt = 11.5;
-      for(const k of [11.5, 11, 10.5, 10]){ pt = k; ctx.font = '700 ' + k + 'px ui-monospace, monospace'; if(ctx.measureText(ad).width <= BLOK_MAXW) break; }
+      ctx.font = '700 12px ' + YAZI;
+      if(ctx.measureText(aralik + ' ' + ad).width <= BLOK_MAXW){ out.push({s: aralik + ' ' + ad, renk, pt: 12}); return; }
+      out.push({s: aralik, renk, pt: 12});
+      let pt = 12;
+      for(const k of [12, 11, 10.5, 10]){ pt = k; ctx.font = '700 ' + k + 'px ' + YAZI; if(ctx.measureText(ad).width <= BLOK_MAXW) break; }
       out.push({s: ad, renk, pt, kisalt: true});      // bölüm adı bu kadar küçülünce de sığmazsa son çare kısaltılır
     });
     return out;
@@ -70,11 +75,11 @@ function exportPng(mod){
   const sunday = addDays(currentMonday,6);
   const rangeTxt = `${pad(currentMonday.getDate())}.${pad(currentMonday.getMonth()+1)} – ${pad(sunday.getDate())}.${pad(sunday.getMonth()+1)}.${sunday.getFullYear()}`;
   ctx.fillStyle = '#262220';
-  ctx.font = '700 25px Georgia, serif';
+  ctx.font = '700 25px ' + YAZI_BASLIK;
   ctx.textAlign = 'left';
   ctx.fillText('Petek Çalışma Programı', pad0, pad0 + 16);
-  ctx.font = '700 15px ui-monospace, monospace';
-  ctx.fillStyle = '#7B2D3B';
+  ctx.font = '700 15px ' + YAZI;
+  ctx.fillStyle = '#96101C';
   ctx.textAlign = 'right';
   ctx.fillText(rangeTxt, W - pad0, pad0 + 16);
 
@@ -115,7 +120,7 @@ function exportPng(mod){
 
   // başlık satırı (çalışan isimleri)
   ctx.textAlign = 'center';
-  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.font = '700 15px ' + YAZI;
   ctx.fillStyle = '#262220';
   // Sadece isim yazilir. Calisma sekli (Tam zamanli / Part-time) bilerek
   // YAZILMAZ - gorsel personelle paylasiliyor, kimin hangi statude oldugu
@@ -154,13 +159,13 @@ function exportPng(mod){
     // ("Pazartesi", "Cumartesi" gibi uzun adlar dahil) sutun disina tasamaz.
     const gunMaxW = dayColW - 10;
     ctx.textAlign = 'left';
-    ctx.font = '700 17px Georgia, serif';
+    ctx.font = '700 17px ' + YAZI_BASLIK;
     ctx.fillStyle = '#262220';
     ctx.fillText(truncate(DAY_NAMES[r], gunMaxW), gridLeft + 4, midY - 14);
-    ctx.font = '700 14px ui-monospace, monospace';
+    ctx.font = '700 14px ' + YAZI;
     ctx.fillStyle = '#5B5449';
     ctx.fillText(truncate(`${pad(d.getDate())}.${pad(d.getMonth()+1)}`, gunMaxW), gridLeft + 4, midY + 6);
-    ctx.font = '400 12px ui-monospace, monospace';
+    ctx.font = '400 12px ' + YAZI;
     ctx.fillStyle = '#8A8175';
     const oh = operatingHours(d);
     ctx.fillText(truncate(`${oh.open}–${oh.close}`, gunMaxW), gridLeft + 4, midY + 26);
@@ -184,37 +189,34 @@ function exportPng(mod){
           // renkli görev şeridi
           // Serit sutunun tamamini kaplamiyor: iki yanda 12'ser px bosluk kaliyor
           // (eskiden 7 idi), boylece yan yana duran seritler yapisik gorunmuyor.
-          // Punto 13 -> 12.5: boylece bosluk artarken bolum adlari eskisinden
-          // DAHA FAZLA kirpilmiyor ("Okuma Kitabi" hala tam sigiyor).
           // Uzun bolum adi ("Magaza sorumlusu") KESILMEZ: serit uzar ve ad iki satira bolunur.
-          ctx.font = '700 12.5px system-ui, sans-serif';
+          ctx.font = '800 13px ' + YAZI;
           const bw = empColW - 24, bx = colX(i)+12;
           const adSatirlari = satirlaraBol(z.label, bw-8);
           const ikiSatir = adSatirlari.length > 1;
           const bh = ikiSatir ? 38 : 26, by = rowTop + (ikiSatir ? 7 : 13);
-          roundRect(ctx, bx, by, bw, bh, 5); ctx.fillStyle = z.color; ctx.fill();
+          roundRect(ctx, bx, by, bw, bh, 5); ctx.fillStyle = gorselRengi(z.color); ctx.fill();
           ctx.fillStyle = '#fff';
           satirlariYaz(adSatirlari, cx, by + bh/2 + 1, 15);
         }
-        // Saat: en onemli bilgi, koyu ve mumkun olan en buyuk punto (16),
-        // 118px sutuna tam sigan sinir bu.
-        ctx.fillStyle = '#262220'; ctx.font = '700 16px ui-monospace, monospace';
+        // Saat: en onemli bilgi, koyu ve buyuk (17)
+        ctx.fillStyle = '#262220'; ctx.font = '700 17px ' + YAZI;
         ctx.fillText(`${a.start}–${a.end}`, cx, rowTop + 59);
         // Gorev degisimleri: HEPSI yazilir (en erken ustte); satirlar yukarida hesaplandi (blokSatirlari).
         // Bolum adi (yardimci bilgi) sigmazsa en fazla 10 punto'ya kadar kuculur, ana yazilar KUCULTULMEZ.
         blokSatirlariTablosu[r][i].forEach((l, k) => {
           ctx.fillStyle = l.renk;
-          ctx.font = '700 ' + l.pt + 'px ui-monospace, monospace';
+          ctx.font = '700 ' + l.pt + 'px ' + YAZI;
           ctx.fillText(l.kisalt ? truncate(l.s, BLOK_MAXW) : l.s, cx, rowTop + BLOK_ILK_Y + k * BLOK_SATIR);
         });
       } else {
-        ctx.fillStyle = '#B7AE9C'; ctx.font = 'italic 14px system-ui, sans-serif';
+        ctx.fillStyle = '#B7AE9C'; ctx.font = 'italic 14px ' + YAZI;
         ctx.fillText('-', cx, midY);
       }
     });
 
     // akşam sorumlusu, isim iki satıra bölünür ("Kişi J" / "Sert"); sütun dar (100 px) olsun diye
-    ctx.fillStyle = '#262220'; ctx.font = '700 15px ui-monospace, monospace';
+    ctx.fillStyle = '#262220'; ctx.font = '700 15px ' + YAZI;
     const supAd = weekData.days[key].sup || '-';
     const supBosluk = supAd.indexOf(' ');
     const supSatirlar = supBosluk > 0 ? [supAd.slice(0, supBosluk), supAd.slice(supBosluk + 1)] : [supAd];
@@ -291,7 +293,7 @@ function roundRect(ctx, x, y, w, h, r){
   ctx.closePath();
 }
 function drawPill(ctx, cx, cy, text, bg, fg){
-  ctx.font = '700 14px system-ui, sans-serif';
+  ctx.font = '700 14px ' + YAZI;
   const w = ctx.measureText(text).width + 22, h = 26;
   roundRect(ctx, cx - w/2, cy - h/2, w, h, 5); ctx.fillStyle = bg; ctx.fill();
   ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.fillText(text, cx, cy + 1);

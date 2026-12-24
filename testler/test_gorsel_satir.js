@@ -63,7 +63,7 @@
   K('kisa isim tek satir kaldi ("Kerem Bey")', metinler.includes('Kerem Bey'));
 
   // bolum seridi
-  K('uzun bolum adi (renkli serit) iki satir: "Mağaza" / "sorumlusu"', metinler.includes('Mağaza') && metinler.includes('sorumlusu') && !yazilar.some(y => y.s === 'Mağaza sorumlusu' && /12.5px/.test(y.font)));
+  K('uzun bolum adi (renkli serit) iki satir: "Mağaza" / "sorumlusu"', metinler.includes('Mağaza') && metinler.includes('sorumlusu') && !yazilar.some(y => y.s === 'Mağaza sorumlusu' && /13px/.test(y.font)));
   const sorumlusuY = yazilar.find(y => y.s === 'sorumlusu' && y.y > 100).y;
   const saatY = yazilar.find(y => y.s === '09:00–19:00').y;
   K('iki satirlik seridin alt satiri saat yazisina binmiyor (' + (saatY - sorumlusuY).toFixed(0) + ' px bosluk)', saatY - sorumlusuY >= 14);
@@ -85,9 +85,9 @@
     }
   });
   K('hicbir yazi sutununa tasmiyor' + (tasan.length ? ' → ' + [...new Set(tasan)].slice(0, 5).join('; ') : ''), tasan.length === 0);
-  K('ana yazilar kucultulmedi: isim 15px, saat 16px, bolum adi 12.5px',
-    yazilar.some(y => y.s === 'Zeynepnur' && /700 15px/.test(y.font)) && yazilar.some(y => y.s === '09:00–19:00' && /700 16px/.test(y.font))
-    && yazilar.some(y => y.s === 'Mağaza' && /700 12\.5px/.test(y.font)));
+  K('ana yazilar kucultulmedi: isim 15px, saat 17px, bolum adi 13px',
+    yazilar.some(y => y.s === 'Zeynepnur' && /700 15px/.test(y.font)) && yazilar.some(y => y.s === '09:00–19:00' && /700 17px/.test(y.font))
+    && yazilar.some(y => y.s === 'Mağaza' && /800 13px/.test(y.font)));
 
   // --- Bir kisinin BIRDEN FAZLA gorev degisimi: HEPSI yazilmali ("+1" yok) ---
   const hOnce = Hg;
