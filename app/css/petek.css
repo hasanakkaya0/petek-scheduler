@@ -33,9 +33,9 @@
 /* Üst kısım: büyük logo, ince çizgi, yalnız program adı. İmza sağda, kayıt durumunun yanında */
 :root[data-gorunum="petek"] header.top .imza{margin:0;}
 @media (min-width:901px){
-  :root[data-gorunum="petek"] header.top{padding:4px 0 12px; margin-bottom:8px;}
+  :root[data-gorunum="petek"] header.top{padding:6px 0 20px; margin-bottom:10px;}
   :root[data-gorunum="petek"] .marka{gap:26px;}
-  :root[data-gorunum="petek"] .marka-logo{height:84px;}
+  :root[data-gorunum="petek"] .marka-logo{height:100px;}
   :root[data-gorunum="petek"] .marka-yazi{border-left:1px solid #CFC2AB; padding:10px 0 10px 26px;}
   :root[data-gorunum="petek"] header.top .imza{margin-left:auto; margin-right:14px; padding-right:24px; border-right:1px solid #CFC2AB; min-height:44px;}
   :root[data-gorunum="petek"] h1{font-size:32px; line-height:1.2;}
@@ -63,19 +63,11 @@
 :root[data-gorunum="petek"] :is(.chip, .spine)[style*="#C1584A" i]{background:#B85043 !important;}
 :root[data-gorunum="petek"] .blockchip[style*="#C1584A" i]{border-color:#B85043 !important; color:#B85043 !important;}
 
-/* Çizelge kutuyu doldurur: kişi azsa sütunlar açılır (en çok 230 piksel, tablo ortalanır). Yer daralınca js/telefon.js
-   "sikisik" sınıfını koyar: boşluklar azalır, sütun 80 piksele kadar iner. O da yetmezse yana kayar.
-   --kisi: sütun sayısı, render.js yazar */
-:root[data-gorunum="petek"] #gridTable{table-layout:fixed; width:max(min(100%, calc(var(--kisi, 13) * 230px + 274px)), calc(var(--kisi, 13) * 104px + 274px)); margin-inline:auto;}
-:root[data-gorunum="petek"] #gridTable thead th{min-width:0;}
+/* Çizelge kutuyu doldurur: kişi azsa sütunlar açılır (en çok 230 piksel, tablo ortalanır), çoksa 104 pikselin
+   altına inmez ve yana kayar. --kisi: sütun sayısı, render.js yazar */
+:root[data-gorunum="petek"] #gridTable{width:min(100%, calc(var(--kisi, 13) * 230px + 280px)); margin-inline:auto;}
 :root[data-gorunum="petek"] #gridTable th.corner{width:124px;}
-:root[data-gorunum="petek"] #gridTable th.supcol{width:150px; min-width:0;}
-:root[data-gorunum="petek"] #gridTable td.supcell{min-width:0;}
-:root[data-gorunum="petek"] #gridTable td.supcell select{width:100%; box-sizing:border-box;}
-:root[data-gorunum="petek"] #gridTable.sikisik{width:max(100%, calc(var(--kisi, 13) * 80px + 222px));}
-:root[data-gorunum="petek"] #gridTable.sikisik th.corner{width:104px;}
-:root[data-gorunum="petek"] #gridTable.sikisik th.supcol{width:118px;}
-:root[data-gorunum="petek"] #gridTable.sikisik :is(th, td){padding-left:3px; padding-right:3px;}
+:root[data-gorunum="petek"] #gridTable th.supcol{width:150px;}
 
 /* ---------- Yazılar: en küçüğü 12 piksel ---------- */
 :root[data-gorunum="petek"] #gridTable td.cell .zslot .chip{font-size:12.5px; border-radius:7px;}
@@ -105,47 +97,6 @@
   :root[data-gorunum="petek"] .trow .zname{font-size:13px;}
   :root[data-gorunum="petek"] td.supcell select{font-size:13.5px; border-radius:8px;}
 }
-
-/* ---------- Sıkı çizelge: yazı 12 pikselin altına inmez, kazanılan yer boşluktan ---------- */
-@media (min-width:901px) and (max-width:1650px){ :root[data-gorunum="petek"] .wrap{padding-left:10px; padding-right:10px;} :root[data-gorunum="petek"] .panel{padding-left:12px; padding-right:12px;} }
-:root[data-gorunum="petek"] #gridTable.sikisik td.cell .timelabel{font-size:13px; letter-spacing:-.4px;}
-:root[data-gorunum="petek"] #gridTable.sikisik td.cell .zslot .chip{padding:5px 2px; font-size:12px; letter-spacing:-.2px;}
-:root[data-gorunum="petek"] #gridTable.sikisik td.cell .blockchip{padding:2px 1px; font-family:inherit; letter-spacing:-.2px;}
-:root[data-gorunum="petek"] #gridTable.sikisik td.daycol{font-size:14px;}
-:root[data-gorunum="petek"] #gridTable td.daycol .bugun-etiket{position:absolute; right:4px; top:calc(var(--ara) + 22px); margin:0;}
-:root[data-gorunum="petek"] #gridTable.sikisik .blockchip :is(.bc-saat, .bc-ad){white-space:normal;}
-:root[data-gorunum="petek"] #gridTable.sikisik td.daycol .dayhours-gear{margin-left:0;}
-:root[data-gorunum="petek"] #gridTable.sikisik td.supcell select{font-size:12.5px; padding-left:4px; padding-right:2px;}
-
-/* ---------- Satır aralığı ekranın boyuna göre: 1920x1080'de tüm hafta tek ekrana sığar (4 piksel), uzun ekranda
-   ferahlar (en çok 9), kısa laptopta daralır (en az 2). Yazı boyutu hiçbirinde küçülmez ---------- */
-:root[data-gorunum="petek"] #gridTable{--ara:clamp(2px, calc((100vh - 790px) / 40), 9px);}
-:root[data-gorunum="petek"] #gridTable :is(th, td){padding-top:var(--ara); padding-bottom:var(--ara);}
-:root[data-gorunum="petek"] #gridTable td.cell .zslot{min-height:25px;}
-:root[data-gorunum="petek"] #gridTable td.cell .zslot .chip{padding:4px 2px;}
-:root[data-gorunum="petek"] #gridTable td.cell .timelabel{margin-top:3px; line-height:1.2; font-family:inherit; font-variant-numeric:tabular-nums; letter-spacing:0;}
-:root[data-gorunum="petek"] #gridTable td.cell .blockchip{margin-top:3px; padding:2px 2px; line-height:1.2; font-family:inherit; font-variant-numeric:tabular-nums;}
-:root[data-gorunum="petek"] #gridTable .emphead{gap:0;}
-:root[data-gorunum="petek"] #gridTable td.supcell select{padding-top:4px; padding-bottom:4px;}
-/* Büyük monitör: çizelge yanlara açılır, yazılar bir tık büyür */
-@media (min-width:2200px){
-  :root[data-gorunum="petek"] .wrap{max-width:min(2400px, 96vw);}
-  :root[data-gorunum="petek"] #gridTable td.cell .zslot .chip{font-size:14px;}
-  :root[data-gorunum="petek"] #gridTable td.cell .timelabel{font-size:15px;}
-  :root[data-gorunum="petek"] #gridTable td.cell .blockchip{font-size:13px;}
-  :root[data-gorunum="petek"] #gridTable .empname{font-size:14.5px;}
-}
-@media (min-width:901px){
-  :root[data-gorunum="petek"] .wrap{padding-top:12px;}
-  :root[data-gorunum="petek"] .weeknav{margin:10px 0 8px;}
-  :root[data-gorunum="petek"] .sekmeler{margin-bottom:8px;}
-  :root[data-gorunum="petek"] .spine-legend{margin:14px 0 4px;}
-  :root[data-gorunum="petek"] .panel{padding-top:12px;}
-  :root[data-gorunum="petek"] .panel h2{margin-bottom:8px;}
-  /* Seçili sekmede zaten "Çizelge" yazıyor, yer tabloya kalsın */
-  :root[data-gorunum="petek"] .panel:has(#gridTable) > h2{display:none;}
-}
-@media (min-width:901px) and (max-height:820px){ :root[data-gorunum="petek"] .marka-logo{height:62px;} :root[data-gorunum="petek"] h1{font-size:26px;} }
 
 /* ---------- Telefon ve dik tablet: gün gün liste (js/telefon.js) ---------- */
 @media (max-width:900px){

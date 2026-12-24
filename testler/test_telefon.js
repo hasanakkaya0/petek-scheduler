@@ -1,15 +1,10 @@
 /* ============================================================
-   EKRANA UYUM TESTI: PC'de sikisik cizelge, telefonda gun gun liste
+   TELEFON TESTI: gun gun liste
    ============================================================ */
 (async () => {
   await new Promise(r => setTimeout(r, 80));
   let gecen = 0, kalan = 0;
   const K = (ad, sart) => { if(sart){ gecen++; console.log('  [GECTI] ' + ad); } else { kalan++; console.log('  [KALDI] ' + ad); } };
-
-  K('buyuk ekran + 13 kisi: rahat duzen', cizelgeSikisikMi(1804, 13) === false);
-  K('1536 ekran + 13 kisi: sikisik', cizelgeSikisikMi(1440, 13) === true);
-  K('1366 ekran + 6 kisi: rahat', cizelgeSikisikMi(1290, 6) === false);
-  K('gizli sekmede (genislik 0) karar vermez', cizelgeSikisikMi(0, 13) === false);
 
   const g = ['2027-01-04', '2027-01-05', '2027-01-06'];
   K('bugun bu haftadaysa bugun acilir', listeGunuSec(g, null, '2027-01-05') === '2027-01-05');

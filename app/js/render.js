@@ -191,7 +191,6 @@ function renderGrid(){
 
   table.innerHTML = thead + tbody + weeklyFooter();
   if(table.style) table.style.cssText = '--kisi:' + ROSTER.length;   // tablo genişliği kişi sayısına göre (css/petek.css)
-  cizelgeSigdir();
   renderGunListesi();
 
   // hücre tıklama -> tek gün düzenleyici

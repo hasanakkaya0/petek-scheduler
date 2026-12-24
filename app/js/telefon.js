@@ -1,28 +1,9 @@
 /* =====================================================================
-   EKRANA UYUM (25 Aralık 2026)
-   1) PC: çizelgede kişi başına düşen yer daralınca tablo "sıkı" düzene
-      geçer (boşluklar azalır, yazı okunur kalır). Ayar yok, kendiliğinden.
-   2) Telefon: çizelgenin üstünde GÜN GÜN liste. Bir güne basılır, o gün
-      kim, kaçta, hangi bölümde alt alta görünür. Haftanın tamamı altta durur.
-   Görünüm kuralları css/petek.css'te.
+   TELEFON GÖRÜNÜMÜ (25 Aralık 2026)
+   Çizelgenin üstünde GÜN GÜN liste: bir güne basılır, o gün kim, kaçta,
+   hangi bölümde alt alta görünür. Haftanın tamamı altta durur.
+   Bilgisayarda görünmez. Görünüm kuralları css/petek.css'te.
 ===================================================================== */
-const RAHAT_SUTUN = 104;      // kişi başına bu kadar piksel varsa sıkıştırmaya gerek yok
-const YAN_SUTUNLAR = 274;     // gün + akşam sorumlusu sütunu
-
-function cizelgeSikisikMi(genislik, kisi){
-  return genislik > 0 && kisi > 0 && (genislik - YAN_SUTUNLAR) / kisi < RAHAT_SUTUN;
-}
-function cizelgeSigdir(){
-  const t = document.getElementById('gridTable');
-  if(!t || !t.parentElement || !t.parentElement.clientWidth) return;
-  t.classList.toggle('sikisik', cizelgeSikisikMi(t.parentElement.clientWidth, ROSTER.length));
-}
-// Pencere boyu değişince ve Çizelge sekmesine dönülünce de çalışır
-if(typeof ResizeObserver !== 'undefined'){
-  const kutu = document.getElementById('gridTable');
-  if(kutu && kutu.parentElement) new ResizeObserver(cizelgeSigdir).observe(kutu.parentElement);
-}
-
 // Telefonda "kopyala" yerine paylaşma penceresi açılır (js/export-png.js), düğmenin adı da onu söylesin
 if(telefondaPaylasilirMi()){
   const d = document.getElementById('btnPngKopyala');
