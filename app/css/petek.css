@@ -1,0 +1,99 @@
+/* =====================================================================
+   PETEK GÖRÜNÜMÜ (24 Aralık 2026)
+   styles.css'in üstüne gelir, eski stil olduğu gibi durur. Her kural <html data-gorunum="petek"> ister.
+   Eski renklere ve yazılara dönmek için: index.html'in ilk satırındaki data-gorunum="petek" silinir.
+   Üst kısım dahil tam eski hali: surumler/tasarim_oncesi_2026-12-24
+   Renk: logonun kırmızısı #AE0013 yalnız başlık, seçili sekme ve ana düğmede. Uyarı turuncu, markayla karışmasın.
+   ===================================================================== */
+:root[data-gorunum="petek"]{
+  --paper:#F4EFE5;
+  --paper-line:#DDD3C1;
+  --card:#FFFDF8;
+  --burgundy:#AE0013;
+  --burgundy-dark:#86000F;
+  --red:#AD4408;
+  --shadow:0 1px 2px rgba(60,45,30,.07), 0 8px 22px -14px rgba(60,45,30,.28);
+  --koyu-hardal:#8A5A0B;
+}
+
+/* Zemin: çok hafif kareli defter */
+:root[data-gorunum="petek"] body{
+  background-color:var(--paper);
+  background-image:linear-gradient(rgba(120,95,60,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(120,95,60,.055) 1px, transparent 1px);
+  background-size:24px 24px;
+}
+@media print{ :root[data-gorunum="petek"] body{background-image:none;} }
+
+/* Başlık ve sekmeler */
+:root[data-gorunum="petek"] header.top{border-bottom-color:var(--burgundy);}
+:root[data-gorunum="petek"] .sekmeler{border-bottom-color:var(--burgundy);}
+:root[data-gorunum="petek"] .sekme{border-radius:11px 11px 0 0;}
+:root[data-gorunum="petek"] .sekme.aktif{background:var(--burgundy); border-color:var(--burgundy); color:#fff;}
+
+/* Üst kısım: büyük logo, ince çizgi, yalnız program adı. İmza sağda, kayıt durumunun yanında */
+:root[data-gorunum="petek"] header.top .imza{margin:0;}
+@media (min-width:901px){
+  :root[data-gorunum="petek"] header.top{padding:6px 0 20px; margin-bottom:10px;}
+  :root[data-gorunum="petek"] .marka{gap:26px;}
+  :root[data-gorunum="petek"] .marka-logo{height:100px;}
+  :root[data-gorunum="petek"] .marka-yazi{border-left:1px solid #CFC2AB; padding:10px 0 10px 26px;}
+  :root[data-gorunum="petek"] header.top .imza{margin-left:auto; margin-right:14px; padding-right:24px; border-right:1px solid #CFC2AB; min-height:44px;}
+  :root[data-gorunum="petek"] h1{font-size:32px; line-height:1.2;}
+  :root[data-gorunum="petek"] h1 small{font-size:15px; font-weight:500; letter-spacing:0; text-transform:none; margin-top:6px;}
+}
+:root[data-gorunum="petek"] .imza-av{width:26px; height:26px; font-size:12px;}
+@media (max-width:900px){ :root[data-gorunum="petek"] :is(h1 small, .trow .zname){font-size:12px;} }
+
+/* Kutular ve düğmeler */
+:root[data-gorunum="petek"] .panel{border-radius:16px; border:1px solid #E9E0D0;}
+:root[data-gorunum="petek"] .modal, :root[data-gorunum="petek"] .bulut-kutu{border-radius:18px;}
+:root[data-gorunum="petek"] .tool, :root[data-gorunum="petek"] .yenile-btn, :root[data-gorunum="petek"] button.primary, :root[data-gorunum="petek"] button.ghost{border-radius:10px;}
+:root[data-gorunum="petek"] .menu-kutu{border-radius:14px;}
+:root[data-gorunum="petek"] #btnGenerate{background:var(--burgundy); color:#fff !important;}
+:root[data-gorunum="petek"] #btnGenerate:hover{background:var(--burgundy-dark);}
+:root[data-gorunum="petek"] button:focus-visible, :root[data-gorunum="petek"] input:focus-visible, :root[data-gorunum="petek"] select:focus-visible{outline:3px solid rgba(174,0,19,.35); outline-offset:1px;}
+
+/* Hardal yazılar açık zeminde okunsun (hardal ZEMİNLER aynı kalır) */
+:root[data-gorunum="petek"] .savebadge.warn, :root[data-gorunum="petek"] .izintag.var{color:var(--koyu-hardal);}
+:root[data-gorunum="petek"] #btnLock[style*="--amber"]{color:var(--koyu-hardal) !important;}
+
+/* Bölüm renkleri aynı kalır, yalnız beyaz yazısı zor okunan ikisi koyulaşır (ayardaki renk değişmez) */
+:root[data-gorunum="petek"] :is(.chip, .spine)[style*="#B98327" i]{background:#956300 !important;}
+:root[data-gorunum="petek"] .blockchip[style*="#B98327" i]{border-color:#8F5E00 !important; color:#8F5E00 !important;}
+:root[data-gorunum="petek"] :is(.chip, .spine)[style*="#C1584A" i]{background:#B85043 !important;}
+:root[data-gorunum="petek"] .blockchip[style*="#C1584A" i]{border-color:#B85043 !important; color:#B85043 !important;}
+
+/* Çizelge kutuyu doldurur: kişi azsa sütunlar açılır (en çok 230 piksel, tablo ortalanır), çoksa 104 pikselin
+   altına inmez ve yana kayar. --kisi: sütun sayısı, render.js yazar */
+:root[data-gorunum="petek"] #gridTable{width:min(100%, calc(var(--kisi, 13) * 230px + 280px)); margin-inline:auto;}
+:root[data-gorunum="petek"] #gridTable th.corner{width:124px;}
+:root[data-gorunum="petek"] #gridTable th.supcol{width:150px;}
+
+/* ---------- Yazılar: en küçüğü 12 piksel ---------- */
+:root[data-gorunum="petek"] #gridTable td.cell .zslot .chip{font-size:12.5px; border-radius:7px;}
+:root[data-gorunum="petek"] #gridTable td.cell .timelabel{font-size:14px;}
+:root[data-gorunum="petek"] #gridTable td.cell .blockchip{font-size:12px; border-radius:7px;}
+:root[data-gorunum="petek"] #gridTable .empname{font-size:13px;}
+:root[data-gorunum="petek"] table.grid thead th .type{font-size:12px; text-transform:none; letter-spacing:0;}
+:root[data-gorunum="petek"] td.daycol{font-size:15px;}
+:root[data-gorunum="petek"] td.daycol .daynum{font-size:12.5px;}
+:root[data-gorunum="petek"] td.daycol .customhrs{font-size:12px;}
+:root[data-gorunum="petek"] td.sumcell{font-size:13.5px;}
+:root[data-gorunum="petek"] td.sumcell .sumsub{font-size:12px;}
+:root[data-gorunum="petek"] :is(.supmanual, .supmanual .sup-free, .bugun-etiket, .pinmark, .empty-cell, .mesai-kucuk, .ptag, .chip, .imza-txt small, .field label, .rule .minmax, .g-sec, .g-who, .sumchip, .pedit, .pmove, .blk-add, .kb-not, .panel h2 .n){font-size:12px;}
+:root[data-gorunum="petek"] .spine{font-size:12.5px; border-radius:7px;}
+:root[data-gorunum="petek"] :is(.hint, footer.note){font-size:13px;}
+:root[data-gorunum="petek"] :is(.viol-list, .suggest-box, .gen-report, .week-warn, .week-warn .warn-head, .week-warn .info-head, .rule, .ledger-hist-row, .g-det summary, .baltag, .izintag){font-size:13px;}
+:root[data-gorunum="petek"] .info-katla > summary::after{font-size:12px;}
+/* Kodun içinde satır satır yazılmış küçük boylar */
+:root[data-gorunum="petek"] :is([style*="font-size:10.5px"], [style*="font-size:11px"], [style*="font-size:11.5px"], [style*="font-size: 10.5px"], [style*="font-size: 11px"]){font-size:12px !important;}
+/* Düğmeler ve başlıklar yalnız geniş ekranda büyür, telefonun kendi ölçüsü styles.css'te */
+@media (min-width:901px){
+  :root[data-gorunum="petek"] .tool{font-size:13.5px; padding:8px 13px;}
+  :root[data-gorunum="petek"] .panel h2{font-size:19px;}
+  :root[data-gorunum="petek"] .sekme{font-size:15px;}
+  :root[data-gorunum="petek"] .weeknav .range{font-size:16px;}
+  :root[data-gorunum="petek"] .daytabs button{font-size:13px;}
+  :root[data-gorunum="petek"] .trow .zname{font-size:13px;}
+  :root[data-gorunum="petek"] td.supcell select{font-size:13.5px; border-radius:8px;}
+}

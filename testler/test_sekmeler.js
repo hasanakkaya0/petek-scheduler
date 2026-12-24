@@ -21,7 +21,7 @@
     JSON.stringify(dagilim.cizelge) === JSON.stringify(['📅 Haftalık çizelge', '🔍 Kapsama kontrolü']));
   K('Sayaclar: Fazla mesai + Borc/Alacak + Yillik izin + Aylik rapor',
     JSON.stringify(dagilim.sayac) === JSON.stringify(['💰 Fazla mesai', '⚖ Borç / Alacak Sayacı', '🏖 Yıllık İzin Sayacı', '🗓 Aylık saat raporu']));
-  K('Ayarlar: Personel, Bolumler, Kurallar, Dukkan saatleri',
+  K('Ayarlar: Personel, Bolumler, Kurallar, Dukkan saatleri, Mesai kurali',
     JSON.stringify(dagilim.ayar) === JSON.stringify(['👥 Personel ve yetkiler', '🏷 Bölümler', '📏 Kapsama kuralları', '🕘 Dükkân saatleri', '💰 Mesai kuralı']));
   K('uc sekme dugmesi var', (idx.match(/data-sekme-sec="/g) || []).length === 3);
   K('bolum renk cubugu Cizelge sekmesinde', /id="spineLegend" data-sekme="cizelge"/.test(idx));

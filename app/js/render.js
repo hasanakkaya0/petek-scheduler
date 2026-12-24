@@ -190,6 +190,7 @@ function renderGrid(){
   }).join('') + '</tbody>';
 
   table.innerHTML = thead + tbody + weeklyFooter();
+  if(table.style) table.style.cssText = '--kisi:' + ROSTER.length;   // tablo genişliği kişi sayısına göre (css/petek.css)
 
   // hücre tıklama -> tek gün düzenleyici
   table.querySelectorAll('td.cell').forEach(td => {
