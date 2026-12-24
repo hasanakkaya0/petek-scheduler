@@ -63,6 +63,7 @@ const testler = [
   ['KAPANIS SINIRI + GRUP',          'test_kapanis_siniri.js'],
   ['ZORUNLU IZIN + DONUSUMLU IZIN', 'test_zorunlu_izin.js'],
   ['HAFTALIK SAAT + ERKEN GELIS',   'test_haftalik_saat.js'],
+  ['FAZLA MESAI + RAPORLU + 2026 ARSIVI', 'test_mesai.js'],
   ['AYLIK RAPOR + YENI DUZEN + KOPYALA + LOGO', 'test_aylik_rapor.js'],
   ['KADRO GECERLILIK TARIHI',        'test_kadro_tarihi.js'],
   ['PERSONEL SILME (tamamen)',       'test_personel_silme.js'],

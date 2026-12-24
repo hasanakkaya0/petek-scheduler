@@ -9,7 +9,7 @@
    ayarlandığı açılışta veriden (PEOPLE) okunur.
 ===================================================================== */
 const Yenilikler = (function(){
-  const YENILIK_KIMLIK = '2026-12-aylik-rapor-kopyala';   // degisince herkese bir kez daha cikar
+  const YENILIK_KIMLIK = '2027-01-fazla-mesai';   // degisince herkese bir kez daha cikar
   const ANAHTAR = 'petek-yenilik-goruldu';
   const GUN = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
   const api = {};
@@ -37,7 +37,23 @@ const Yenilikler = (function(){
         `</div>`
       : '';
     return `
-      <div class="yn-baslik">Yeni: aylık rapor ve kolay paylaşım</div>
+      <div class="yn-baslik">Yeni: 1 Ocak'tan itibaren fazla mesai hesabı</div>
+      <ol class="yn-adim">
+        <li><b>Mesai ay toplamıyla hesaplanıyor.</b> Haftalık izinler düşünce kalan her gün 8,5 saat normaldir
+          (30 günlük ayda 4 izinle 221 saat). Üstü mesai olur. Artık 9 saatçi, 10 saatçi ayrımı yok.</li>
+        <li><b>Nerede?</b> <i>Sayaçlar → 💰 Fazla mesai</i>. Ayı seç; herkesin çalıştığı saat, mesaisi ve tutarı çıkar.
+          <b>📥 Excel'e indir</b> de var. Çizelgenin altında da ayın durumu yazar: "Ocak: 180 / 221 sa" gibi.</li>
+        <li><b>Saati eksik kalan</b> maaşını tam alır, eksiği sonraki ayın mesaisinden düşer.
+          Silmek istersen aynı yerde <i>Elle düzeltme</i> ile saat ekle.</li>
+        <li><b>Yıllık izin ve rapor</b> günü 8,5 saat çalışılmış sayılır, kimse hakkını kullandığı için mesai kaybetmez.
+          Hastalık için çizelgede yeni seçenek var: <b>🩺 Raporlu</b>.</li>
+        <li><b>Maaş günü:</b> çizelgedeki saatlerin gerçekle aynı olduğuna bak, öde, sonra <b>✔ Ödendi</b>'ye bas.
+          O ayın rakamları sabitlenir.</li>
+        <li><b>Pazar telafisi kalktı:</b> Pazar çalışanın hafta içinden artık 1 saati kesilmiyor, çalıştığı her saat mesai hesabına giriyor.</li>
+        <li><b>Ücret değişirse</b> <i>Ayarlar → 💰 Mesai kuralı → Yeni ücret ekle</i>. Eski aylar değişmez.</li>
+        <li>Eski <b>Borç/Alacak</b> sayacı 31 Aralık'ta kapanır, 2026 arşivi olarak bakılabilir.</li>
+      </ol>
+      <div class="yn-baslik">Aylık rapor ve kolay paylaşım</div>
       <ol class="yn-adim">
         <li><b>🗓 Aylık saat raporu.</b> <i>Sayaçlar</i> sekmesinin en altında. Ayı seç, herkesin o ay kaç gün ve
           kaç saat çalıştığını, Pazar ve kapanış sayısını, izin günlerini görürsün. Elle saymana gerek kalmaz.

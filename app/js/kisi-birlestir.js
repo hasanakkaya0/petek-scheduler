@@ -178,6 +178,7 @@ const KisiBirlestir = (function(){
     const birlesik = api.birlesikKayit(kalan, kaynak, yeniAd);
     const sayac = await haftalariTara(kalan, kaynak, yeniAd, true);        // 2) vardiya/sorumlu/izinler yeni ada
     ledger.forEach(e => { if(e.name === kalanAd || e.name === kaynakAd) e.name = yeniAd; });   // 3) Borç/Alacak
+    [kalanAd, kaynakAd].forEach(ad => { if(ad !== yeniAd) mesaiAdDegistir(ad, yeniAd); });          //    ve mesai kayıtları
 
     // 4) kişi kaydı: aktif olanın yerine birleşik kayıt, diğeri silinir
     const konum = PEOPLE.indexOf(kalan.endWeek && !kaynak.endWeek ? kaynak : kalan);

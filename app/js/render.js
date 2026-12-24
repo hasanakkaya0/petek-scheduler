@@ -161,7 +161,7 @@ function renderGrid(){
     <th>
       <div class="emphead">
         <span class="empname">${p.name}</span>
-        <span class="type">${p.type}${p.hours ? ' · ' + p.hours + ' sa' : ''}</span>
+        <span class="type">${p.type}${kotaSaati(p) && !mesaiDonemiMi(currentMonday) ? ' · ' + kotaSaati(p) + ' sa' : ''}</span>
       </div>
     </th>`).join('');
   const thead = `<thead><tr><th class="corner"></th>${empHeads}<th class="supcol">Akşam<br>Sorumlusu</th></tr></thead>`;
@@ -255,7 +255,10 @@ function weeklyFooter(){
         if(toMin(a.end) >= toMin(oh.close)) closes++;
       }
     }
-    const balHtml = p.hours
+    // 2027'den itibaren bakiye yerine ayın mesai durumu (sayılan / normal saat), bkz. js/mesai.js
+    const balHtml = mesaiDonemiMi(currentMonday)
+      ? `<span class="sumsub balbadge mesaibadge" data-name="${p.name}" title="Bu ay sayılan saat / normal saat. Üstü mesai.">${mesaiAyAdi(mesaiHaftaAyi(currentMonday)).split(' ')[0]}: <b class="baltxt zero">…</b></span>`
+      : kotaSaati(p)
       ? `<span class="sumsub balbadge" data-name="${p.name}">bakiye: <b class="baltxt zero">…</b></span>`
       : '';
     return `<td class="sumcell ${over ? 'over' : ''}">
@@ -277,6 +280,7 @@ function cellContent(a){
   if(a.leave === 'IZINLI') return `<div class="zslot"><span class="chip leave">🌴 İzinli</span>${pin}</div>`;
   if(a.leave === 'YILLIK') return `<div class="zslot"><span class="chip leaveY">🏖 Y. İzin</span>${pin}</div>`;
   if(a.leave === 'BORC') return `<div class="zslot"><span class="chip leaveB">⏳ Borç</span>${pin}</div>`;
+  if(a.leave === 'RAPOR') return `<div class="zslot"><span class="chip leaveR">🩺 Raporlu</span>${pin}</div>`;
   if(!a.start || !a.end) return `<span class="empty-cell">atanmamış</span>`;
   const z = a.zone ? ZONE_MAP[a.zone] : null;
   const chip = z ? `<span class="chip" style="background:${z.color}">${z.label}</span>` : '';
@@ -406,7 +410,7 @@ function vardiyaKopyala(kaynak, hedef){
 
   const gunAdi = ds => DAY_NAMES[(new Date(ds + 'T00:00').getDay() + 6) % 7];
   const ne = isWorking(yeni) ? `${yeni.start}–${yeni.end}`
-    : (yeni.leave === 'YILLIK' ? '🏖 Y. İzin' : yeni.leave === 'BORC' ? '⏳ Borç izni' : '🌴 İzinli');
+    : (yeni.leave === 'YILLIK' ? '🏖 Y. İzin' : yeni.leave === 'BORC' ? '⏳ Borç izni' : yeni.leave === 'RAPOR' ? '🩺 Raporlu' : '🌴 İzinli');
   bildirimGoster(
     `${kaynak.name.split(' ')[0]} ${gunAdi(kaynak.dateStr)} (${ne}) → ` +
     `${hedef.name.split(' ')[0]} ${gunAdi(hedef.dateStr)}` +

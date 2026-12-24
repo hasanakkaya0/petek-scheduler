@@ -13,16 +13,16 @@
 
   // --- Kaynak: her panel bir sekmeye bagli ---
   const paneller = [...idx.matchAll(/<div class="panel"([^>]*)>\s*<h2>([^<]*)<\/h2>/g)];
-  K('9 panel var (' + paneller.length + ')', paneller.length === 9);
+  K('11 panel var (' + paneller.length + ')', paneller.length === 11);
   K('hicbir panel sekmesiz kalmadi', paneller.every(m => /data-sekme="(cizelge|sayac|ayar)"/.test(m[1])));
   const dagilim = {};
   paneller.forEach(m => { const t = m[1].match(/data-sekme="(\w+)"/)[1]; (dagilim[t] ||= []).push(m[2]); });
   K('Cizelge: Haftalik cizelge + Kapsama kontrolu',
     JSON.stringify(dagilim.cizelge) === JSON.stringify(['📅 Haftalık çizelge', '🔍 Kapsama kontrolü']));
-  K('Sayaclar: Borc/Alacak + Yillik izin',
-    JSON.stringify(dagilim.sayac) === JSON.stringify(['⚖ Borç / Alacak Sayacı', '🏖 Yıllık İzin Sayacı', '🗓 Aylık saat raporu']));
+  K('Sayaclar: Fazla mesai + Borc/Alacak + Yillik izin + Aylik rapor',
+    JSON.stringify(dagilim.sayac) === JSON.stringify(['💰 Fazla mesai', '⚖ Borç / Alacak Sayacı', '🏖 Yıllık İzin Sayacı', '🗓 Aylık saat raporu']));
   K('Ayarlar: Personel, Bolumler, Kurallar, Dukkan saatleri',
-    JSON.stringify(dagilim.ayar) === JSON.stringify(['👥 Personel ve yetkiler', '🏷 Bölümler', '📏 Kapsama kuralları', '🕘 Dükkân saatleri']));
+    JSON.stringify(dagilim.ayar) === JSON.stringify(['👥 Personel ve yetkiler', '🏷 Bölümler', '📏 Kapsama kuralları', '🕘 Dükkân saatleri', '💰 Mesai kuralı']));
   K('uc sekme dugmesi var', (idx.match(/data-sekme-sec="/g) || []).length === 3);
   K('bolum renk cubugu Cizelge sekmesinde', /id="spineLegend" data-sekme="cizelge"/.test(idx));
   K('panel basliklarinda eski numara rozeti kalmadi', !/<h2><span class="n">/.test(idx));

@@ -47,7 +47,7 @@ async function aylikRaporHesapla(ay){
     for(const ad in atamalar){
       const a = atamalar[ad];
       if(!a) continue;
-      const s = say[ad] || (say[ad] = {ad, gun:0, saat:0, pazar:0, kapanis:0, izinli:0, yillik:0, borc:0});
+      const s = say[ad] || (say[ad] = {ad, gun:0, saat:0, pazar:0, kapanis:0, izinli:0, yillik:0, borc:0, rapor:0});
       if(isWorking(a)){
         calisanVar = true;
         s.gun++;
@@ -58,13 +58,14 @@ async function aylikRaporHesapla(ay){
       else if(a.leave === 'IZINLI') s.izinli++;
       else if(a.leave === 'YILLIK') s.yillik++;
       else if(a.leave === 'BORC') s.borc++;
+      else if(a.leave === 'RAPOR') s.rapor++;
     }
     if(!calisanVar) bosGun++;
   }
   // Kişi ayarlarındaki sıra; ayda hiç kaydı olmayan çıkmaz
   const sira = (typeof PEOPLE !== 'undefined' ? PEOPLE : []).map(p => p.name);
   const satirlar = Object.values(say)
-    .filter(s => s.gun || s.izinli || s.yillik || s.borc)
+    .filter(s => s.gun || s.izinli || s.yillik || s.borc || s.rapor)
     .sort((a, b) => {
       const ia = sira.indexOf(a.ad), ib = sira.indexOf(b.ad);
       return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
@@ -96,12 +97,12 @@ async function renderAylikRapor(){
       const hucre = v => `<td class="pcell">${v}</td>`;
       t.innerHTML = `<thead><tr>
           <th class="corner">Personel</th><th>Çalıştığı gün</th><th>Toplam saat</th><th>Pazar</th>
-          <th>Kapanış</th><th>🌴 İzinli</th><th>🏖 Yıllık izin</th><th>⏳ Borç izni</th>
+          <th>Kapanış</th><th>🌴 İzinli</th><th>🏖 Yıllık izin</th><th>⏳ Borç izni</th><th>🩺 Raporlu</th>
         </tr></thead><tbody>` +
         r.satirlar.map(s => `<tr><td class="pcell"><b>${s.ad}</b></td>` +
           hucre(s.gun) + hucre(`<b>${sayiTr(s.saat)}</b>`) + hucre(s.pazar) + hucre(s.kapanis) +
-          hucre(s.izinli) + hucre(s.yillik) + hucre(s.borc) + `</tr>`).join('') +
-        (r.satirlar.length ? '' : `<tr><td class="pcell" colspan="8">Bu ay için kayıtlı çizelge yok.</td></tr>`) +
+          hucre(s.izinli) + hucre(s.yillik) + hucre(s.borc) + hucre(s.rapor) + `</tr>`).join('') +
+        (r.satirlar.length ? '' : `<tr><td class="pcell" colspan="9">Bu ay için kayıtlı çizelge yok.</td></tr>`) +
         `</tbody>`;
       const ozet = document.getElementById('aylikRaporOzet');
       if(ozet){
@@ -117,8 +118,8 @@ async function renderAylikRapor(){
 
 // Excel'e indir: Türkçe Excel ; ayraçlı ve virgüllü ondalık bekler, BOM ile Türkçe harfler bozulmaz
 function aylikRaporCsv(rapor){
-  const bas = ['Personel','Çalıştığı gün','Toplam saat','Pazar','Kapanış','İzinli','Yıllık izin','Borç izni'];
-  const satir = s => [s.ad, s.gun, sayiTr(s.saat), s.pazar, s.kapanis, s.izinli, s.yillik, s.borc]
+  const bas = ['Personel','Çalıştığı gün','Toplam saat','Pazar','Kapanış','İzinli','Yıllık izin','Borç izni','Raporlu'];
+  const satir = s => [s.ad, s.gun, sayiTr(s.saat), s.pazar, s.kapanis, s.izinli, s.yillik, s.borc, s.rapor || 0]
     .map(v => /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(';');
   return '﻿' + [bas.join(';'), ...rapor.satirlar.map(satir)].join('\r\n');
 }

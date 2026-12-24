@@ -290,6 +290,9 @@ document.getElementById('pSave').addEventListener('click', async () => {
     // Kadro geçerlilik bilgisi program tarafından tutulur, kullanıcı girmez.
     if(PEOPLE[idx].startWeek) rec.startWeek = PEOPLE[idx].startWeek;
     if(PEOPLE[idx].endWeek)   rec.endWeek   = PEOPLE[idx].endWeek;
+    // Günlük saat değişse de 2026 arşivi eski saatle kalır (ledger.js kotaSaati)
+    const eski = kotaSaati(PEOPLE[idx]) || null;
+    if(eski !== (rec.hours || null)) rec.eskiSaat = eski;
     PEOPLE[idx] = rec;
     if(oldName !== name) await renamePersonInWeek(oldName, name);
   } else {
@@ -375,6 +378,7 @@ async function personeliTamamenSil(ad){
   PEOPLE = PEOPLE.filter(x => x.name !== ad);
   const oncekiLedger = ledger.length;
   ledger = ledger.filter(e => e.name !== ad);
+  mesaiKisiSil(ad);
 
   return {etkilenenHafta, silinenAtama, silinenSorumlu, silinenLedger: oncekiLedger - ledger.length};
 }
@@ -434,6 +438,7 @@ async function renamePersonInWeek(oldName, newName){
     if(d.assignments[oldName]){ d.assignments[newName] = d.assignments[oldName]; delete d.assignments[oldName]; }
     if(d.sup === oldName) d.sup = newName;
   });
+  mesaiAdDegistir(oldName, newName);
   ledger.forEach(e => { if(e.name === oldName) e.name = newName; });   // saveSettings() çağıran yerde kaydedilecek
 
   // Geçmişte kayıtlı diğer haftalar (mevcut hafta hariç, o zaten yukarıda güncellendi)

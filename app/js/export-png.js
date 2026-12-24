@@ -176,6 +176,8 @@ function exportPng(mod){
         drawPill(ctx, colX(i)+empColW/2, midY, '🏖 Y. İzin', '#B98327', '#241d0a');
       } else if(a.leave === 'BORC'){
         drawPill(ctx, colX(i)+empColW/2, midY, '⏳ Borç', '#AA3327', '#fff');
+      } else if(a.leave === 'RAPOR'){
+        drawPill(ctx, colX(i)+empColW/2, midY, '🩺 Raporlu', '#4A6785', '#fff');
       } else if(a.start && a.end){
         const z = a.zone ? ZONE_MAP[a.zone] : null;
         if(z){

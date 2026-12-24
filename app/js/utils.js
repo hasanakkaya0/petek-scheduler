@@ -126,13 +126,14 @@ function isWorking(a){ return a && a.leave === 'NONE' && a.start && a.end; }
      YILLIK: yıllık izin   (elle girilir, dokunulmaz)
      BORC: borç izin     (elle girilir, dokunulmaz; o günün saatleri
                              personelin borcuna yazılır → bakiye eksilir)
+     RAPOR: hastalık raporu (elle girilir, dokunulmaz; mesai hesabında yıllık izin gibi)
 */
 // O gün çalışmıyor mu? (her türlü izin)
 function isOffLeave(a){
-  return a && (a.leave === 'IZINLI' || a.leave === 'YILLIK' || a.leave === 'BORC');
+  return a && (a.leave === 'IZINLI' || a.leave === 'YILLIK' || a.leave === 'BORC' || a.leave === 'RAPOR');
 }
 // Elle girilen, jeneratörün ASLA dokunmadığı izin türleri
-function isManualLeave(a){ return a && (a.leave === 'YILLIK' || a.leave === 'BORC'); }
+function isManualLeave(a){ return a && (a.leave === 'YILLIK' || a.leave === 'BORC' || a.leave === 'RAPOR'); }
 
 // Belirli bir dakikada bu kişi hangi bölümde? (gün içi görev kaydırmaları dahil)
 function zoneAtMinute(a, min, defaultZone){

@@ -22,9 +22,9 @@ function renderRuleToggles(){
       <span class="lbl">${SUP_COVERS_KASA_RULE.label}</span>
       <span class="minmax"></span>
     </label>
-    <label class="rule">
+    <label class="rule"${fmtDate(new Date()) >= MESAI_BASLANGIC_GUN ? ' style="display:none"' : ''}>
       <input type="checkbox" id="sundayCompToggle" ${sundayComp?'checked':''}/>
-      <span class="lbl">Pazar telafisi (Pazar çalışana hafta içinden 1 saat düşülür)</span>
+      <span class="lbl">Pazar telafisi (Pazar çalışana hafta içinden 1 saat düşülür, 1 Ocak 2027'de kalkıyor)</span>
       <span class="minmax"></span>
     </label>`;
 
@@ -224,6 +224,7 @@ function renderValidation(){
   renderLedger();            // borç/alacak bakiyesini de tazele (async, arka planda)
   renderYillikIzin();        // yıllık izin sayacını da tazele (async, arka planda)
   if(typeof renderAylikRapor === 'function') renderAylikRapor();   // aylık saat raporu da
+  renderMesai();             // fazla mesai paneli + çizelge altındaki ay toplamı
 }
 
 /* ---------------------------------------------------------------------
@@ -326,10 +327,10 @@ let sonOlusturmaZamani = null;
    Dönüş: [{p, toplam, beklenen, fark, gunler:[{i, sure}]}], yalnız fark ≠ 0 olanlar. */
 function haftalikSaatFarklari(){
   const sonuc = [];
-  if(!weekData) return sonuc;
+  if(!weekData || mesaiDonemiMi(currentMonday)) return sonuc;   // 2027'den itibaren saat ay toplamına bakar (js/mesai.js)
   const keys = [...Array(7)].map((_,i) => fmtDate(addDays(currentMonday, i)));
   ROSTER.forEach(p => {
-    if(!p.hours || isOnCall(p)) return;
+    if(!kotaSaati(p) || isOnCall(p)) return;
     let toplam = 0, fark = 0, pazarCalisti = false, pazarNotr = false, telafiVar = false;
     const gunler = [];
     keys.forEach((k, i) => {
@@ -342,11 +343,11 @@ function haftalikSaatFarklari(){
       const tumGun = toMin(a.start) <= toMin(oh.open) && toMin(a.end) >= toMin(oh.close);
       if(i === 6) pazarCalisti = true;
       if(a.sundayComp){ telafiVar = true; return; }
-      if(a.early && sure < p.hours) return;                 // jeneratörün bilinçli erken çıkışı
-      if(tumGun && spanH < p.hours){ if(i === 6) pazarNotr = true; return; }
-      fark += sure - p.hours;
+      if(a.early && sure < kotaSaati(p)) return;                 // jeneratörün bilinçli erken çıkışı
+      if(tumGun && spanH < kotaSaati(p)){ if(i === 6) pazarNotr = true; return; }
+      fark += sure - kotaSaati(p);
     });
-    if(sundayComp && pazarCalisti && !pazarNotr && !telafiVar) fark += 1;
+    if(pazarTelafisiVar(currentMonday) && pazarCalisti && !pazarNotr && !telafiVar) fark += 1;
     fark = Math.round(fark * 10) / 10;
     if(Math.abs(fark) < 0.05) return;
     sonuc.push({p, toplam, beklenen: Math.round((toplam - fark) * 10) / 10, fark, gunler});

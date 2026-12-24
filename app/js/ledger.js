@@ -30,9 +30,15 @@ function parseWeekKeyDate(dateStr){
 
 // Kayıtlı bir haftanın (herhangi bir hafta, mevcut weekData olmak zorunda değil)
 // her personel için oto fark toplamı. wd: {days:{'YYYY-MM-DD':{assignments,...}}}
+// Kişinin 2026 kotası. Günlük vardiya süresi sonradan değişirse eskiSaat'te ilk değer kalır
+// (settings-panels.js yazar), böylece 2027 düzeni girilince 2026 bakiyeleri oynamaz.
+// Pazar telafisi 1 Ocak 2027'de bitti: kısa Pazar artık fazla mesai hesabının içinde.
+// Haftanın Pazar'ına bakılır, yani 28 Aralık haftasında da (Pazar'ı 3 Ocak) uygulanmaz.
+const pazarTelafisiVar = pzt => sundayComp && fmtDate(addDays(pzt, 6)) < MESAI_BASLANGIC_GUN;
+const kotaSaati = p => p.eskiSaat !== undefined ? p.eskiSaat : p.hours;
 function autoDiffForStoredWeek(wd, monday){
   const diffs = {};
-  ROSTER.forEach(p => { if(p.hours) diffs[p.name] = 0; });
+  ROSTER.forEach(p => { if(kotaSaati(p)) diffs[p.name] = 0; });
   if(!wd || !wd.days) return diffs;
   // Pazar telafisi elle yazılmış haftada: jeneratör kısıntıya "sundayComp" işareti koyar,
   // patron elle yazınca işaret olmaz. Pazar çalışan, Pazar'ı dükkan saatinden kısa olduğu
@@ -42,24 +48,25 @@ function autoDiffForStoredWeek(wd, monday){
   for(let i=0;i<7;i++){
     const dObj = addDays(monday, i);
     const key = fmtDate(dObj);
+    if(key >= MESAI_BASLANGIC_GUN) continue;      // 2027'den itibaren js/mesai.js hesaplar, bu sayaç arşiv
     const day = wd.days[key];
     if(!day || !day.assignments) continue;
     const oh = (day.customHours && day.customHours.open && day.customHours.close) ? day.customHours : dowDefaultHours(dObj);
     const spanH = (toMin(oh.close) - toMin(oh.open)) / 60;
     ROSTER.forEach(p => {
-      if(!p.hours) return;
+      if(!kotaSaati(p)) return;
       const a = day.assignments[p.name];
       // Borç izni: kişi çalışmıyor ama o günün kotası borcuna yazılır (bakiye
       // eksilir), "borç alıp izin kullandı" demek, sonra fazla mesaiyle kapanır.
-      if(a && a.leave === 'BORC'){ diffs[p.name] -= p.hours; return; }
+      if(a && a.leave === 'BORC'){ diffs[p.name] -= kotaSaati(p); return; }
       if(!isWorking(a)) return;
       const pz = pazar[p.name] || (pazar[p.name] = {calisti:false, notr:false, isaret:false});
       if(i === 6) pz.calisti = true;
       if(a.sundayComp){ pz.isaret = true; return; }   // Pazar telafisi kaynaklı kısıntı, nötr
       const dur = (toMin(a.end) - toMin(a.start)) / 60;
       const coversWholeDay = toMin(a.start) <= toMin(oh.open) && toMin(a.end) >= toMin(oh.close);
-      if(coversWholeDay && spanH < p.hours){ if(i === 6) pz.notr = true; return; }   // dükkan saatinden kaynaklı kısa gün (ör. Pazar), nötr
-      diffs[p.name] += (dur - p.hours);
+      if(coversWholeDay && spanH < kotaSaati(p)){ if(i === 6) pz.notr = true; return; }   // dükkan saatinden kaynaklı kısa gün (ör. Pazar), nötr
+      diffs[p.name] += (dur - kotaSaati(p));
     });
   }
   if(sundayComp) Object.keys(pazar).forEach(ad => {
@@ -73,7 +80,7 @@ function autoDiffForStoredWeek(wd, monday){
 // her personel için {thisWeek, auto, manual, total} döner.
 async function computeAllBalances(){
   const result = {};
-  ROSTER.forEach(p => { if(p.hours) result[p.name] = {thisWeek:0, auto:0, manual:0, total:0}; });
+  ROSTER.forEach(p => { if(kotaSaati(p)) result[p.name] = {thisWeek:0, auto:0, manual:0, total:0}; });
 
   if(weekData){
     const wDiff = autoDiffForStoredWeek(weekData, currentMonday);
@@ -114,7 +121,7 @@ function balWord(n){ return n > 0.05 ? 'şirket borçlu' : (n < -0.05 ? 'persone
 // Haftalık çizelgenin alt toplam satırındaki küçük bakiye rozetlerini,
 // tabloyu yeniden çizmeden yalnızca metin olarak günceller.
 function paintBalanceBadges(){
-  document.querySelectorAll('.balbadge').forEach(el => {
+  document.querySelectorAll('.balbadge:not(.mesaibadge)').forEach(el => {
     const name = el.dataset.name;
     const b = balanceCache[name];
     if(!b) return;
@@ -126,7 +133,15 @@ function paintBalanceBadges(){
 function renderLedgerPanel(){
   const t = document.getElementById('ledgerTable');
   if(!t) return;
-  const people = ROSTER.filter(p => p.hours);
+  // 1 Ocak 2027'de kendiliğinden arşive geçer: rakamlar durur, yeni hareket eklenmez
+  const arsiv = fmtDate(new Date()) >= MESAI_BASLANGIC_GUN;
+  const baslik = document.querySelector('#ledgerPanel h2');
+  if(baslik) baslik.textContent = arsiv ? '🗄 2026 arşivi: Borç / Alacak' : '⚖ Borç / Alacak Sayacı';
+  const arsivNot = document.getElementById('ledgerArsivNot');
+  if(arsivNot) arsivNot.hidden = !arsiv;
+  const ekleBtn = document.getElementById('btnAddLedger');
+  if(ekleBtn) ekleBtn.hidden = arsiv;
+  const people = ROSTER.filter(p => kotaSaati(p));
   t.innerHTML = `<thead><tr>
       <th class="corner">Personel</th>
       <th>Bu haftaki fark</th>
@@ -155,7 +170,7 @@ function renderLedgerPanel(){
       <span class="lh-name">${e.name}</span>
       <span class="lh-hours ${balClass(Number(e.hours)||0)}">${fmtBal(Number(e.hours)||0)} sa</span>
       <span class="lh-note">${e.note ? String(e.note).replace(/</g,'&lt;') : ''}</span>
-      <button class="blk-del" data-id="${e.id}" title="Sil">✕</button>
+      ${arsiv ? '' : `<button class="blk-del" data-id="${e.id}" title="Sil">✕</button>`}
     </div>`).join('')
     : `<div class="hint" style="margin:0;">Henüz manuel düzeltme eklenmedi.</div>`;
 
@@ -196,7 +211,7 @@ async function renderLedger(){
 
 function openLedgerEditor(){
   const sel = document.getElementById('lgName');
-  sel.innerHTML = ROSTER.filter(p => p.hours).map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+  sel.innerHTML = ROSTER.filter(p => kotaSaati(p)).map(p => `<option value="${p.name}">${p.name}</option>`).join('');
   document.getElementById('lgDate').value = fmtDate(new Date());
   document.getElementById('lgHours').value = '';
   document.getElementById('lgNote').value = '';

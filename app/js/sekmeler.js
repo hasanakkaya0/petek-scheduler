@@ -2,8 +2,8 @@
    SEKMELER: Çizelge / Sayaçlar / Ayarlar
    Sayfa uzadığı için paneller üç sekmeye ayrıldı:
      cizelge : Haftalık çizelge + Kapsama kontrolü   (her gün bakılanlar)
-     sayac   : Borç/Alacak + Yıllık izin             (ara sıra bakılanlar)
-     ayar    : Personel, Bölümler, Kurallar, Dükkân saatleri (nadiren)
+     sayac   : Fazla mesai, Borç/Alacak, Yıllık izin, Aylık rapor (ara sıra bakılanlar)
+     ayar    : Personel, Bölümler, Kurallar, Dükkân saatleri, Mesai kuralı (nadiren)
 
    Paneller SİLİNMEZ, sadece gizlenir (data-sekme özniteliği taşıyan
    öğeler). Yani canlı durum kutusu, bakiye rozetleri vb. arka planda

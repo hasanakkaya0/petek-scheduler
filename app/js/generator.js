@@ -300,7 +300,8 @@ function shiftAt(p, dObj, startMin){
 function generateWeek(){
   // Elle girilmiş SABİT vardiyalar, yıllık izinler ve borç izinleri korunur,
   // otomatik oluşturma bunlara asla dokunmaz (kişinin o gün işi var vb.).
-  const annual = {};
+  const annual = {};       // yıllık izin VE rapor (ikisi de aynı davranır, hangisi olduğu rapor'da)
+  const rapor = {};        // {ad: Set(gün)}: annual içindeki günlerden raporlu olanlar
   const debt = {};         // BORC, elle girilmiş; jeneratör dokunmaz, saatleri
                             // borca yazılır (bkz. js/ledger.js autoDiffForStoredWeek)
   const manualOff = {};    // elle girilmiş RUTİN izin (İZİNLİ): kişinin bu haftaki izni sayılır
@@ -311,7 +312,10 @@ function generateWeek(){
     ROSTER.forEach(p => {
       const a = weekData.days[k] && weekData.days[k].assignments[p.name];
       if(!a) return;
-      if(a.leave === 'YILLIK') (annual[p.name] || (annual[p.name] = new Set())).add(i);
+      if(a.leave === 'YILLIK' || a.leave === 'RAPOR'){
+        (annual[p.name] || (annual[p.name] = new Set())).add(i);
+        if(a.leave === 'RAPOR') (rapor[p.name] || (rapor[p.name] = new Set())).add(i);
+      }
       else if(a.leave === 'BORC') (debt[p.name] || (debt[p.name] = new Set())).add(i);
       else if(a.leave === 'IZINLI' && a.manual) (manualOff[p.name] || (manualOff[p.name] = new Set())).add(i);
       else if(a.manual && isWorking(a)){   // BOŞ "sabit" kayıt günü kilitlemesin (bkz. bosSabitleriTemizle)
@@ -374,7 +378,7 @@ function generateWeek(){
   const closeCount = {};
   const manualSups = [];             // elle atanmış ve korunan sorumlu günleri
   if(annualNames.length){
-    report.info.push(`Yıllık izinler korundu: ${annualNames.map(n => `${n} (${annual[n].size} gün)`).join(', ')}.`);
+    report.info.push(`Yıllık izinler${Object.keys(rapor).length ? ' ve raporlar' : ''} korundu: ${annualNames.map(n => `${n} (${annual[n].size} gün)`).join(', ')}.`);
   }
   const debtNames = Object.keys(debt);
   if(debtNames.length){
@@ -448,7 +452,7 @@ function generateWeek(){
     // elle rutin izinler, sonra jeneratörün dağıttığı haftalık izinler
     ROSTER.forEach(p => {
       if(annual[p.name] && annual[p.name].has(i))
-        day.assignments[p.name] = {leave:'YILLIK', start:null, end:null, zone:null};
+        day.assignments[p.name] = {leave: rapor[p.name] && rapor[p.name].has(i) ? 'RAPOR' : 'YILLIK', start:null, end:null, zone:null};
       else if(debt[p.name] && debt[p.name].has(i))
         day.assignments[p.name] = {leave:'BORC', start:null, end:null, zone:null};
       else if(manualOff[p.name] && manualOff[p.name].has(i))
@@ -1153,7 +1157,7 @@ function generateWeek(){
   // eksik yapıyor → haftalık kendiliğinden 59, ekstra kısıntı YOK. 9 saatçi Pazar'da
   // tam kota yapıyor → 1 saat HAFTA İÇİNDEN kısılır. Kısıntı = 1 saat − Pazar'daki
   // eksik. Kapanışı ve kritik (kafe) bloğunu bozmaz; uygun gün yoksa kısılmaz.
-  if(sundayComp){
+  if(pazarTelafisiVar(currentMonday)){
     const sunKey = fmtDate(addDays(currentMonday, 6));
     const enabledRules = rules.filter(r => r.enabled);
     ROSTER.forEach(p => {

@@ -13,7 +13,7 @@
   const gec=[],kal=[]; const K=(a,s)=>(s?gec:kal).push(a);
 
   // Verisi olmayan ileri hafta
-  currentMonday = new Date(2027,1,1); await loadWeek(); haftayaGoreKadroyuTazele(); ensureWeekPeople();
+  currentMonday = new Date(2026,11,7); await loadWeek(); haftayaGoreKadroyuTazele(); ensureWeekPeople();
   const keys = [...Array(7)].map((_,i)=>fmtDate(addDays(currentMonday,i)));
   const tam = ROSTER.filter(p => !isOnCall(p) && isFullTime(p));
   const P10 = tam.find(p => p.hours === 10), P9 = tam.find(p => p.hours === 9);
