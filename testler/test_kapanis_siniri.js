@@ -57,6 +57,22 @@
   K('saatler kisalmadi (kota-alti gun yok)', sonra.kotaAlti === 0);
   K('kapsama bozulmadi (bos saat artmadi)', sonra.bos <= once.bos + 0.01);
 
+  // MUHASEBECI (24 Aralik 2026): asil gorevi Muhasebe olan kisi kasada kapatinca uyari
+  // "Muhasebeye 1 kisi bakiyor, birinin kapatmasi gerekiyor" diyordu. Muhasebenin kurali
+  // yok, orada kapanis zorunlu degil: sebep gercekten kapattigi bolum (Kasa) olmali.
+  ROSTER.forEach(p => { p.primary = p.primary.filter(z => z !== 'KASA'); p.backup = (p.backup || []).filter(z => z !== 'KASA'); });
+  d.primary = ['MUHASEBE']; d.backup = ['KASA']; delete d.closeGroup; d.earlyDays = 5;
+  currentMonday = new Date(2026,8,7); await loadWeek(); ensureWeekPeople();
+  Object.values(weekData.days).forEach(g => Object.keys(g.assignments).forEach(n => { g.assignments[n] = blankAssignment(); }));
+  Object.keys(weekData.days).sort().slice(1, 5).forEach(k => {                      // 4 aksam elle: kasada kapatiyor
+    weekData.days[k].assignments[d.name] = {leave:'NONE', start:'11:00', end:operatingHours(new Date(k + 'T12:00')).close, zone:'KASA', manual:true};
+  });
+  const uyari = generateWeek().warnings.find(w => w.includes('Kapanış sınırı')) || '';
+  const parca = uyari.slice(uyari.indexOf(d.name));
+  const cumle = parca.slice(0, parca.indexOf(';') < 0 ? undefined : parca.indexOf(';'));
+  K('muhasebeci kasada kapatinca sebep Kasa yazar', uyari.includes(d.name) && /Kasa \d gün/.test(cumle));
+  K('Muhasebe kapanis sebebi olarak gosterilmez', !uyari.includes('Muhasebe'));
+
   console.log('=== KAPANIS SINIRI TESTI ===');
   gec.forEach(x=>console.log('  [GECTI] '+x));
   kal.forEach(x=>console.log('  [KALDI] '+x));

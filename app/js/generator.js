@@ -1242,18 +1242,28 @@ function generateWeek(){
       if(sinir == null || isOnCall(p)) return;
       const yapilan = closeCount[p.name] || 0;
       if(yapilan <= sinir) return;
-      // Aynı bölüme bakabilen kaç kişi var? (darboğazı açıklamak için)
-      const ayniIs = ROSTER.filter(q => !isOnCall(q)
-        && q.primary.some(z => p.primary.includes(z))).length;
+      // Kapattığı günlerde GERÇEKTEN hangi bölümdeydi? Asıl görevi değil, o akşam baktığı bölüm
+      // yazılır (muhasebeci kasaya çekilip kapattıysa sebep Kasa'dır, Muhasebe değil).
+      const yerler = {};
+      for(let i = 0; i < 7; i++){
+        const dObj = addDays(currentMonday, i), a = weekData.days[fmtDate(dObj)].assignments[p.name];
+        const oh = operatingHours(dObj), cM = toMin(oh.close);
+        if(!isWorking(a) || toMin(a.end) < cM || toMin(a.start) <= toMin(oh.open)) continue;
+        const z = zoneAtMinute(a, cM - 30, p.primary[0]);
+        if(z) yerler[z] = (yerler[z] || 0) + 1;
+      }
+      // Yalnız her an birinin bulunması gereken (kuralı açık) bölümler sebep sayılır
+      const zorunlu = Object.keys(yerler).filter(z => rules.some(r => r.enabled && r.min > 0 && r.zones.includes(z)))
+        .sort((x, y) => yerler[y] - yerler[x]);
       const sebepler = [];
-      if(ayniIs <= 2) sebepler.push(`${p.primary.map(z => ZONE_MAP[z] ? ZONE_MAP[z].label : z).join('/')} bölümüne yalnızca ${ayniIs} kişi bakıyor, her gün birinin kapatması gerekiyor`);
+      if(zorunlu.length) sebepler.push(`akşam boş kalmasın diye kapattığı bölümler: ${zorunlu.map(z => `${ZONE_MAP[z] ? ZONE_MAP[z].label : z} ${yerler[z]} gün`).join(', ')}`);
       if(p.closeGroup) sebepler.push(`"${p.closeGroup}" kapanış grubunda, grup haftada bir gün birlikte kapanış yapıyor (grubu kaldırırsan bu gün de düşer)`);
       asanlar.push(`${p.name}: ${yapilan} kapanış yaptı (istenen en fazla ${sinir})`
         + (sebepler.length ? '. Sebep: ' + sebepler.join('; ') : ''));
     });
     if(asanlar.length){
       report.warnings.push(`⚠ Kapanış sınırı tutturulamadı: ${asanlar.join('; ')}. `
-        + `Bu ayarın uygulanabilmesi için o bölüme bakabilen bir kişi daha gerekiyor.`);
+        + `Sınırı tutturmak için bu bölümlere bakabilen başka birini o akşama yazabilirsin.`);
     }
   }
 
