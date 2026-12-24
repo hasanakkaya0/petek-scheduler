@@ -44,6 +44,7 @@ function personelSatiri(p, idx){
   if(typeof haftadaAktif === 'function' && !haftadaAktif(p) && !p.endWeek)
     tags.push('<span class="ptag oncall">bu hafta kadroda değil</span>');
   if(p.maxClose != null) tags.push(`<span class="ptag">en fazla ${p.maxClose} geç çıkış</span>`);
+  if(p.aksamci) tags.push('<span class="ptag">akşamcı</span>');
   if(p.earlyDays) tags.push(`<span class="ptag">${p.earlyDays} gün kapanışa kalmaz</span>`);
   if(p.erkenGelis) tags.push(`<span class="ptag">hafta içi geliş ${p.erkenGelis}</span>`);
   if(p.offDays != null) tags.push(`<span class="ptag">haftada ${p.offDays} gün izin</span>`);
@@ -178,6 +179,8 @@ function openPerson(name){
   document.getElementById('pMaxClose').value = (p && p.maxClose != null) ? p.maxClose : '';
   document.getElementById('pEarly').value = (p && p.earlyDays) ? p.earlyDays : '';
   document.getElementById('pErkenGelis').value = (p && p.erkenGelis) ? p.erkenGelis : '';
+  document.getElementById('pAksamci').value = (p && p.aksamci) ? '1' : '';
+  document.getElementById('pYedekMax').value = (p && p.yedekMax != null) ? p.yedekMax : '';
   document.getElementById('pOffDays').value = (p && p.offDays != null) ? p.offDays : '';
   document.getElementById('pWeeklyMax').value = (p && p.weeklyMax != null) ? p.weeklyMax : '';
   document.getElementById('pIzinHakki').value = (p && p.izinHakki != null) ? p.izinHakki : '';
@@ -185,6 +188,8 @@ function openPerson(name){
   document.getElementById('pPrefOffDay').value = (p && p.prefOffDay != null) ? String(p.prefOffDay) : '';
   document.getElementById('pPrefStrict').checked = !!(p && p.prefOffStrict);
   donusumAlaniniDoldur(p);
+  // Sıra gerçek geçmişten belli oluyor (generator.js), o yüklenince alan bir kez daha doldurulur
+  if(p && p.prefOff === 'alt') donusumGecmisiniYukle().then(() => { if(editingPerson === p.name) donusumAlaniniDoldur(p); });
   document.getElementById('pCloseGroup').value = (p && p.closeGroup) ? p.closeGroup : '';
   renderPersonBlocks(p ? (p.dayBlocks || []) : []);
   document.getElementById('pDelete').style.display = p ? 'block' : 'none';
@@ -208,8 +213,8 @@ function donusumAlaniniDoldur(p){
   document.getElementById('pAltA').value = String(gunler[0]);
   document.getElementById('pAltB').value = String(gunler[1]);
   // Kayıtlı fazdan bu haftanın hangi gün olduğunu geri hesapla
-  document.getElementById('pAltBuHafta').value = (p && p.prefOff === 'alt' && p.altPhase != null)
-    ? String((((weekIndex() + p.altPhase) % 2) + 2) % 2) : '0';
+  const bu = (p && p.prefOff === 'alt') ? donusumluIzin(p) : null;
+  document.getElementById('pAltBuHafta').value = bu ? String(gunler.indexOf(bu.target)) : '0';
   donusumAlaniniGuncelle();
 }
 function donusumAlaniniGuncelle(){
@@ -255,6 +260,9 @@ document.getElementById('pSave').addEventListener('click', async () => {
   if(earlyVal !== '' && Number(earlyVal) > 0) rec.earlyDays = Number(earlyVal);
   const erkenGelis = document.getElementById('pErkenGelis').value;
   if(erkenGelis) rec.erkenGelis = erkenGelis;
+  if(document.getElementById('pAksamci').value === '1') rec.aksamci = true;
+  const yedekMaxVal = document.getElementById('pYedekMax').value;
+  if(yedekMaxVal !== '') rec.yedekMax = Number(yedekMaxVal);
   const offDaysVal = document.getElementById('pOffDays').value;
   if(offDaysVal !== '') rec.offDays = Number(offDaysVal);
   const prefOff = document.getElementById('pPrefOff').value;
@@ -266,7 +274,16 @@ document.getElementById('pSave').addEventListener('click', async () => {
     const b = Number(document.getElementById('pAltB').value);
     if(a === b){ alert('Dönüşümlü izin için iki FARKLI gün seç.'); return; }
     rec.altDays = [a, b];
-    rec.altPhase = donusumFazi(Number(document.getElementById('pAltBuHafta').value));
+    const secilen = Number(document.getElementById('pAltBuHafta').value);
+    const onceki = editingPerson ? PEOPLE.find(x => x.name === editingPerson) : null;
+    const bu = onceki && onceki.prefOff === 'alt' && String(onceki.altDays) === String([a, b]) ? donusumluIzin(onceki) : null;
+    if(bu && bu.target === [a, b][secilen]){           // sıraya dokunulmadı
+      rec.altPhase = onceki.altPhase;
+      if(onceki.altBasla != null) rec.altBasla = onceki.altBasla;
+    } else {                                           // elle seçildi: sıra bu haftadan başlar
+      rec.altPhase = donusumFazi(secilen);
+      rec.altBasla = weekIndex();
+    }
   }
   if(document.getElementById('pPrefStrict').checked){
     if(!(prefOff === 'alt' || prefOff === 'weekend-alt' || prefOffDay !== '')){
@@ -322,7 +339,7 @@ document.getElementById('pDelete').addEventListener('click', async () => {
   if(!confirm(`${editingPerson} kadrodan çıkarılsın mı?
 
 `
-    + `» ${buHafta} haftasından İTİBAREN çizelgede görünmez.
+    + `» ${buHafta} haftasından İTİBAREN çizelgede görünmez, ilerisi için yazılmış günleri silinir.
 `
     + `» ÖNCEKİ haftalardaki vardiyaları ve Borç/Alacak kayıtları olduğu gibi kalır.`)) return;
 
@@ -332,12 +349,35 @@ document.getElementById('pDelete').addEventListener('click', async () => {
     delete d.assignments[editingPerson];
     if(d.sup === editingPerson){ d.sup = null; delete d.supManual; }
   });
+  await ileriHaftalardanCikar(editingPerson);
+  undoTemizle();                                       // "Geri al" ayrılanı haftaya geri koymasın
+  sonOlusturmaRaporu = null;                           // eski rapor hâlâ onu anlatıyordu
 
   rebuildPeople();
   await saveSettings();
   document.getElementById('personOverlay').classList.remove('show');
   renderPeople(); renderGrid(); renderValidation(); scheduleSave();
 });
+
+/* Ayrılan kişinin ilerideki haftalara önceden yazılmış günleri kalmasın: mesai ve aylık rapor onları
+   çalışılmış sayıyor, yeniden işe alınınca eski plan geri geliyordu. Bugünün haftası ve öncesi
+   gerçekten çalışılmış olabilir, onlara dokunulmaz. */
+async function ileriHaftalardanCikar(ad){
+  const sinir = [fmtDate(currentMonday), fmtDate(mondayOf(new Date()))].sort()[1];
+  for(const k of await store.listKeys('week:')){
+    if(k.slice(5) <= sinir) continue;
+    const r = await store.get(k);
+    let wd = null;
+    try{ wd = r && r.value && JSON.parse(r.value); }catch(e){ /* bozuk hafta: yok say */ }
+    if(!wd || !wd.days) continue;
+    let degisti = false;
+    Object.values(wd.days).forEach(d => {
+      if(d.assignments && d.assignments[ad]){ delete d.assignments[ad]; degisti = true; }
+      if(d.sup === ad){ d.sup = null; delete d.supManual; degisti = true; }
+    });
+    if(degisti) await store.set(k, JSON.stringify(wd));
+  }
+}
 
 /* TAMAMEN SİL: kişiyi GEÇMİŞ, BUGÜN ve GELECEK bütün haftalardan siler.
    "Kadrodan çıkar"dan farkı: o, geçmişi koruyup sadece bu haftadan itibaren
@@ -475,6 +515,8 @@ function ensureWeekPeople(){
   Object.values(weekData.days).forEach(d => {
     d.assignments = d.assignments || {};
     ROSTER.forEach(p => { if(!d.assignments[p.name]) d.assignments[p.name] = blankAssignment(); });
+    // Ayrılmış kişi akşam sorumlusu kalmasın: satırı olmadığı için yönetici sanılıp kasada sayılıyordu
+    if(d.sup && PEOPLE.some(p => p.name === d.sup && p.endWeek && !haftadaAktif(p))){ d.sup = null; delete d.supManual; }
   });
 }
 
