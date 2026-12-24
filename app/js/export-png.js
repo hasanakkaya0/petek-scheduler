@@ -250,7 +250,22 @@ function exportPng(mod){
   a.click();
 }
 // Panoya kopyalama tarayıcı desteği ister (Chrome/Edge, güvenli adres). Olmazsa indirmeye düşer.
+// Telefonda Ctrl+V yok: paylaşma penceresi açılır (WhatsApp, Fotoğraflar...). Safari dokunuştan hemen sonra
+// ister, o yüzden dosya beklemeden hazırlanır. Paylaşma yoksa eski yol sürer.
+function gorselDosyasi(canvas){
+  const ham = atob(canvas.toDataURL('image/png').split(',')[1]);
+  const bayt = Uint8Array.from(ham, c => c.charCodeAt(0));
+  return new File([bayt], `petek_program_${fmtDate(currentMonday)}.png`, {type: 'image/png'});
+}
+function telefondaPaylasilirMi(){
+  return typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && !!navigator.canShare && typeof File !== 'undefined'
+    && navigator.canShare({files: [new File([''], 'a.png', {type: 'image/png'})]});
+}
 function gorseliPanoyaKopyala(canvas){
+  if(telefondaPaylasilirMi()){
+    return navigator.share({files: [gorselDosyasi(canvas)]}).then(() => true)
+      .catch(err => { if(err.name !== 'AbortError') alert('Görsel gönderilemedi (' + err.message + '). "Görsel indir" düğmesini dene.'); return false; });
+  }
   const indir = () => {
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
