@@ -436,6 +436,26 @@ function haftaSorunlariniHesapla(){
       sorunlar.push({tur:'sorumlu', metin:`${DAY_NAMES[i]}: ${d.sup} akşam sorumlusu ama ${a.end}'de çıkıyor (kapanış ${hhmm(kapanis)})`});
   });
 
+  // KALABALIK SAAT: istenen kişi sayısına ulaşılamayan saatler (bilgi). Muhasebe ve mağaza sorumlusu dükkândaysa
+  // çizelgede yazmasa da kasaya geçtiği için sayılır.
+  aktif.forEach(rule => {
+    const kal = kalabalikKurali(rule), eksik = [];
+    if(!kal) return;
+    const bolumler = rule.zones.includes('KASA') ? rule.zones.concat('MUHASEBE', 'MAGAZA') : rule.zones;
+    keys.forEach((k, i) => {
+      if(bosGunler.includes(i)) return;
+      const dObj = addDays(currentMonday, i), cM = toMin(operatingHours(dObj).close);
+      let bas = null;
+      for(let m = toMin(kal.from); m <= cM; m += 30){
+        const cov = m < cM ? coverageAt(dObj, k, m) : null;
+        const az = cov && new Set(bolumler.flatMap(z => cov[z] || [])).size < kal.min;
+        if(az && bas === null) bas = m;
+        if(!az && bas !== null){ eksik.push(`${DAY_NAMES[i]} ${hhmm(bas)}–${hhmm(m)}`); bas = null; }
+      }
+    });
+    if(eksik.length) notlar.push(`${rule.label}: ${kal.from} sonrası ${kal.min} kişi olmayan saatler: ${eksik.join(', ')}`);
+  });
+
   // 5) HAFTALIK SAAT FAZLASI (bilgi). Eksik saat aşağıdaki kontrol panelinde uyarı olarak çıkar.
   if(!bosHafta) haftalikSaatFarklari().forEach(x => {
     if(x.fark > 0) notlar.push(`${x.p.name} bu hafta ${x.toplam} saat çalışıyor (olması gereken ${x.beklenen}, +${x.fark} fazla)`);

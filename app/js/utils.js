@@ -161,6 +161,13 @@ function kuralGecerliMi(rule, dakika, acilisDk, kapanisDk){
   return dakika >= bas && dakika < bit;
 }
 
+// KALABALIK SAAT: bu saatten sonra bölümde MÜMKÜNSE kaç kişi olsun. Eksikse boşluk sayılmaz, yalnız not düşer.
+// Kasa'da ayar girilmemişse 16:00'dan sonra 2 kişi (patronun isteği, 25 Aralık 2026). Kişi 0 ya da 1 = kapalı.
+function kalabalikKurali(rule){
+  const k = rule.kalabalik || (rule.zones.includes('KASA') ? {from: '16:00', min: 2} : null);
+  return k && k.from && k.min > rule.min ? k : null;
+}
+
 // Kuralın saat aralığı insan okunur metin (boşsa "dükkân saatleri")
 function kuralSaatMetni(rule){
   if(!rule.from && !rule.to) return 'dükkân saatleri';

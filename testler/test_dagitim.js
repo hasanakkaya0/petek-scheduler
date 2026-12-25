@@ -137,20 +137,59 @@
   K(`aksam nobeti hep ayni sevkiyatciya kalmaz (${gunA} gunun ${gecA} gunu gec)`, gecA > 0 && gecA <= gunA * 0.7);
   K(`sevkiyatcinin hafta ici fotokopi destegi 3 saati asmaz (${enUzunFoto} dk)`, enUzunFoto <= 180);
 
-  // Pazar: depocu calisirken ders kitaplarinda hep baska biri varsa kendi isinde kalir, yoksa oraya gecer
-  const pzGun = [];
-  for(const yok of [[], ['Ders A'], ['Ders A', 'Ders B']]) for(let n = 0; n < 4; n++){
+  // PAZAR: depo, sevkiyat ve muhasebe isi yok. Depocu ders kitaplarinda, sevkiyatci kasada ya da fotokopide durur
+  let pzDepo = 0, pzSevk = 0, pzGun = 0;
+  for(let n = 0; n < 4; n++){
     kur();
-    h = await hafta(2027, 1, 1 + 7 * n, D => yok.forEach(ad => GUNLER.forEach(i => { D(i)[ad] = {leave: 'YILLIK', start: null, end: null, zone: null, manual: true}; })));
-    const A = h.gun(6).assignments, d = A['Depocu'];
-    if(!isWorking(d)) continue;
-    let tek = 0;
-    for(let m = toMin(d.start); m < toMin(d.end); m += 30) if(!ROSTER.some(p => p.name !== 'Depocu' && zoneAtMinute(A[p.name], m, p.primary[0]) === 'DERS_KITAPLARI')) tek++;
-    pzGun.push({zone: d.zone, tek});
+    h = await hafta(2027, 1, 1 + 7 * n);
+    const A = h.gun(6).assignments;
+    ['Sevk A', 'Sevk B', 'Depocu'].forEach(ad => { if(isWorking(A[ad])) pzGun++; });
+    if(isWorking(A['Depocu']) && A['Depocu'].zone !== 'DERS_KITAPLARI') pzDepo++;
+    ['Sevk A', 'Sevk B'].forEach(ad => { if(baska(A[ad], 'SEVKIYAT') > 0) pzSevk++; });
   }
-  const depoda = pzGun.filter(x => x.zone === 'DEPO');
-  K(`Pazar depocu yalniz gerekince ders kitaplarina gecer (depoda ${depoda.length}, ders kitaplarinda ${pzGun.length - depoda.length})`,
-    depoda.length > 0 && depoda.length < pzGun.length && depoda.every(x => x.tek === 0));
+  K(`Pazar depoya ve sevkiyata kimse yazilmaz (${pzGun} kisi-gun)`, pzGun >= 8 && pzDepo === 0 && pzSevk === 0);
+
+  // SEVKIYATCI kapanistaysa 18:00'den sonra yalniz fotokopide ya da kasada durur
+  let aksamGun = 0, aksamSevk = 0;
+  for(let n = 0; n < 4; n++){
+    kur();
+    h = await hafta(2027, 1, 1 + 7 * n);
+    for(let i = 0; i < 6; i++) ['Sevk A', 'Sevk B'].forEach(ad => {
+      const a = h.gun(i).assignments[ad];
+      if(!isWorking(a) || toMin(a.end) < 1200) return;
+      aksamGun++; for(let m = 1080; m < toMin(a.end); m += 30) if(zoneAtMinute(a, m, null) === 'SEVKIYAT') aksamSevk++;
+    });
+  }
+  K(`sevkiyatci 18:00'den sonra fotokopi ya da kasada (${aksamGun} aksam)`, aksamGun >= 8 && aksamSevk === 0);
+
+  // KALABALIK SAAT: 16:00'dan sonra kasada mumkunse iki kisi, bunun icin baska bolum bosaltilmaz
+  const kasaRule = rules.find(r => r.id === 'kasa');
+  K('kasada hazir ayar 16:00 ve 2 kisi, baska bolumde yok, 0 yazilinca kapali', kalabalikKurali(kasaRule).from === '16:00' && kalabalikKurali(kasaRule).min === 2
+    && !kalabalikKurali({zones: ['KIRTASIYE'], min: 1}) && !kalabalikKurali({zones: ['KASA'], min: 1, kalabalik: {from: null, min: 0}}));
+  const kasaSay = async kal => {
+    const r = rules.find(x => x.id === 'kasa'); if(kal) r.kalabalik = kal; else delete r.kalabalik;
+    let iki = 0, top = 0, bosluk = 0;
+    for(let n = 0; n < 4; n++){
+      kur();
+      h = await hafta(2027, 1, 1 + 7 * n);
+      bosluk += haftaSorunlariniHesapla().sorunlar.filter(x => x.tur === 'açık').reduce((t, x) => { const [a, b] = x.aralik.split('–'); return t + toMin(b) - toMin(a); }, 0);
+      GUNLER.forEach(i => { for(let m = 960; m < 1200; m += 30){ top++; if(ROSTER.filter(p => zoneAtMinute(h.gun(i).assignments[p.name], m, p.primary[0]) === 'KASA').length >= 2) iki++; } });
+    }
+    delete r.kalabalik;
+    return {iki: Math.round(100 * iki / top), bosluk};
+  };
+  const kapali = await kasaSay({from: null, min: 0}), acik = await kasaSay(null);
+  K(`16:00 sonrasi kasada iki kisi artar (%${kapali.iki} iken %${acik.iki}), bos saat artmaz (${kapali.bosluk} iken ${acik.bosluk} dk)`,
+    acik.iki >= kapali.iki + 10 && acik.bosluk <= kapali.bosluk + 60);
+  kur();
+  h = await hafta(2027, 1, 1);
+  h.gun(0).sup = null;                                 // aksam sorumlusu 19:00'dan sonra kasada sayilir
+  const ilkGun = h.gun(0).assignments;
+  Object.values(ilkGun).forEach(a => { if(isWorking(a)){ a.zone = 'KIRTASIYE'; delete a.blocks; } });
+  Object.assign(ilkGun['Kasiyer'], {leave: 'NONE', start: '11:30', end: '20:00', zone: 'KASA'});
+  Object.assign(ilkGun['Sorumlu'], {leave: 'NONE', start: '09:00', end: '17:30', zone: 'MAGAZA'});
+  const kasaNotu = () => haftaSorunlariniHesapla().notlar.find(x => x.includes('16:00 sonrası 2 kişi olmayan')) || '';
+  K('tek kisi kalan saat notlarda yazar, magaza sorumlusu dukkandayken sayilir', kasaNotu().includes('Pazartesi 17:30–20:00'));
 
   // Kutunun basinda en cok durdugu bolum yazar, gecis gunun kisa parcasidir
   kur();

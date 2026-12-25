@@ -614,7 +614,8 @@ function renderRules(){
         <td class="pcell"><b>${r.label}</b></td>
         <td class="pcell" style="color:var(--ink-soft)">${zoneLabels(r.zones)}</td>
         <td class="pcell">en az ${r.min}${r.max != null ? ` · en fazla ${r.max}` : ''}
-          ${(r.from || r.to) ? `<br><span style="font-size:10.5px;color:var(--burgundy)">⏱ ${kuralSaatMetni(r)}</span>` : ''}</td>
+          ${(r.from || r.to) ? `<br><span style="font-size:10.5px;color:var(--burgundy)">⏱ ${kuralSaatMetni(r)}</span>` : ''}
+          ${kalabalikKurali(r) ? `<br><span style="font-size:12px;color:var(--burgundy)">👥 ${kalabalikKurali(r).from} sonrası mümkünse ${kalabalikKurali(r).min} kişi</span>` : ''}</td>
         <td class="pcell">${tags.join(' ') || '-'}</td>
         <td class="pcell"><button class="pedit" data-id="${r.id}">düzenle</button></td>
       </tr>`;
@@ -632,6 +633,9 @@ function openRule(id){
   document.getElementById('rMax').value = (r && r.max != null) ? r.max : '';
   document.getElementById('rFrom').value = (r && r.from) ? r.from : '';
   document.getElementById('rTo').value   = (r && r.to)   ? r.to   : '';
+  const kal = r ? kalabalikKurali(r) : null;
+  document.getElementById('rKalFrom').value = kal ? kal.from : '';
+  document.getElementById('rKalMin').value = kal ? kal.min : '';
   document.getElementById('rCritical').value = (r && r.critical) ? '1' : '0';
   document.getElementById('rFullBlock').value = (r && r.fullBlock) ? '1' : '0';
   document.getElementById('rEnabled').value = (!r || r.enabled) ? '1' : '0';
@@ -662,6 +666,9 @@ document.getElementById('rSave').addEventListener('click', async () => {
   const toV   = document.getElementById('rTo').value;
   if(fromV) rec.from = fromV;
   if(toV)   rec.to   = toV;
+  // Kalabalık saat: boş bırakılırsa kapalı kaydedilir (Kasa'nın hazır 16:00 ayarı geri gelmesin)
+  const kalFrom = document.getElementById('rKalFrom').value, kalMin = Number(document.getElementById('rKalMin').value || 0);
+  if((kalFrom && kalMin) || zones.includes('KASA')) rec.kalabalik = {from: kalFrom || null, min: kalFrom ? kalMin : 0};
   if(rec.from && rec.to && toMin(rec.to) <= toMin(rec.from)){
     alert('Kuralın bitiş saati başlangıçtan sonra olmalı.'); return;
   }

@@ -85,7 +85,7 @@
   let ikisiVar = 0, tamGunKasa = 0, aksamKasa = 0, kasaBos = 0;
   Object.keys(weekData.days).sort().forEach(k => {
     const g = weekData.days[k].assignments, x = g[d.name], y = g[kasiyer.name];
-    if(!isWorking(x) || !isWorking(y)) return;
+    if(!isWorking(x) || !isWorking(y) || new Date(k + 'T12:00').getDay() === 0) return;   // Pazar sevkiyat yok, kasada durur
     ikisiVar++;
     if(x.zone === 'KASA') tamGunKasa++;
     if((x.blocks || []).some(b => b.zone === 'KASA')) aksamKasa++;
